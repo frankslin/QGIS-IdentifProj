@@ -38,6 +38,7 @@ from qgis.core import QgsRasterLayer
 from qgis.core import QgsVectorLayer
 from qgis.core import QgsField
 from qgis.core import QgsFeature
+from qgis.core import QgsApplication
 from PyQt5.QtCore import QVariant
 from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 from qgis.PyQt.QtCore import Qt
@@ -272,9 +273,15 @@ class IdentifProj:
                 script_dir = os.path.dirname(__file__)
                 
                 ## Chargement de la map lors du lencement du plugin - map en WGS84
-                conf_dir = os.path.join(script_dir, "map")
-                map_file_path = os.path.join(conf_dir, "NE1_HR_LC_SR_W.tif")
-                self.load_map(map_file_path)
+                root = QgsProject.instance().layerTreeRoot()
+                layerName = "Countries"
+                layerFound = False
+                for node in root.children():
+                    if node.name() == layerName:
+                        layerFound = True
+                if (layerFound == False): # creation du groupe si pas trouvé
+                    map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
+                    self.loadVectorMap(map_file_path, layerName)
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
                 config_dir = os.path.join(script_dir, "config")
@@ -640,7 +647,7 @@ class IdentifProj:
         return {}
     
     
-    def load_map(self, filename):
+    def loadRasterMap(self, filename):
         """
         Charge la map/ fond de carte (format tiff) du plugin
         
@@ -658,6 +665,18 @@ class IdentifProj:
         ## Ajouter la couche au projet actuel
         QgsProject.instance().addMapLayer(layer)
         print(f"Le fichier '{filename}' a été chargé avec succès.")
+        
+    def loadVectorMap(self, fileName, layerName=""):
+        """
+        Charge la map/ fond de carte (format vectoriel) du plugin
+        
+        filename: Chemin vers le fichier
+        """
+        vlayer = QgsVectorLayer(fileName, layerName, "ogr")
+        if not vlayer.isValid():
+            print("Layer failed to load!")
+        else:
+            QgsProject.instance().addMapLayer(vlayer)
         
     #--------------------------------------------------------------------------
     ### Méthodes qui gèrent les autres fonctionnalités du plugin 
