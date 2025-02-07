@@ -170,11 +170,14 @@ class Point2Coord(QgsMapTool):
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
                 bounds = crs_newpt.bounds()
                 
+                skippedCrsTypes = [1, 2, 3, 4, 5, 7]
                 ## Vérifier si le point est dans les limites de la projection + si ce n'est pas un SRC ESRI
-                if bounds.contains(pt) and not crs_newpt.authid().startswith("ESRI"):
+                if bounds.contains(pt) and not crs_newpt.authid().startswith("ESRI") and not crs_newpt.type() in skippedCrsTypes:
                 
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_point, crs_newpt, context)
+                    
+                    # print(crs_newpt.authid(), crs_newpt.type())
                     
                     try:
                         ## Essayer de transformer le point
@@ -183,8 +186,8 @@ class Point2Coord(QgsMapTool):
                         
                         ## Ajouter les coordonnées transformées à l'interface
                         crs_display = str(newpt.crs().authid())
-                        x = f"{newpt.x():.4f}"
-                        y = f"{newpt.y():.4f}"
+                        x = f"{newpt.x():.0f}"
+                        y = f"{newpt.y():.0f}"
                         item = QTreeWidgetItem([crs_display, x, y])
                         self.dockwidget.outputFrame.addTopLevelItem(item)
                 
@@ -196,6 +199,9 @@ class Point2Coord(QgsMapTool):
                     
                 else: 
                     pass
+                
+                self.dockwidget.outputFrame.setSortingEnabled(True)
+                self.dockwidget.outputFrame.sortByColumn(0, Qt.AscendingOrder)
                 
             ## Fermer la barre de progression
             progress.close()
