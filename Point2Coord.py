@@ -8,6 +8,7 @@ Created on Mon Jan 13 09:28:30 2025
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
+from qgis.core import QgsProject
 from qgis.core import QgsPointXY
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsReferencedPointXY
@@ -112,6 +113,7 @@ class Point2Coord(QgsMapTool):
         
         ## Définition du crs de la carte (reste la même pendant tout le projet)
         crs_map = QgsCoordinateReferenceSystem("EPSG:4326")
+        crs4326 = QgsCoordinateReferenceSystem("EPSG:4326")
         
         ## Pour effacer les résultats du précédent point
         ## "outputFrame" est le tableau de résultat des coordonnées transformées
@@ -120,10 +122,19 @@ class Point2Coord(QgsMapTool):
         ## Test si la fonctionnalité est activée
         if self.p2c_isActive == True:
             
+            
+            projectCrs = QgsProject.instance().crs()
+            print(projectCrs)
+            
+            trf = QgsCoordinateTransform(projectCrs, crs4326, QgsProject.instance())
+            trf.setBallparkTransformsAreAppropriate(True)
+            
             ## Récupération des coordonnées du point cliqué + affichage de ses coordonnées
             point = self.toMapCoordinates(event.pos())
-            pt = QgsReferencedPointXY(point, crs_map)
-            coords_text = f"Coordinates of the point (in WGS84) : X = {point.x()}, Y = {point.y()} "
+            
+            point4326 = trf.transform(point)
+            pt = QgsReferencedPointXY(point4326, crs_map)
+            coords_text = "WGS84 Coordinates of the point : \u03BB = %.5f° \u03C6 = %.5f° " % (point4326.x(), point4326.y())
             self.dockwidget.outputPT.setPlainText(coords_text)
                 
             ## On classe le point en fonction de sa zone primaire et secondaire

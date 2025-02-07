@@ -279,7 +279,7 @@ class IdentifProj:
                 for node in root.children():
                     if node.name() == layerName:
                         layerFound = True
-                if (layerFound == False): # creation du groupe si pas trouvé
+                if (layerFound == False):
                     map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
                     self.loadVectorMap(map_file_path, layerName)
                 
