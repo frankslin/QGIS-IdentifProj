@@ -189,6 +189,9 @@ class Point2Coord(QgsMapTool):
                         x = f"{newpt.x():.0f}"
                         y = f"{newpt.y():.0f}"
                         item = QTreeWidgetItem([crs_display, x, y])
+                        item.setToolTip(0, crs_display)
+                        item.setToolTip(1, crs_display)
+                        item.setToolTip(2, crs_display)
                         self.dockwidget.outputFrame.addTopLevelItem(item)
                 
                     except QgsCsException as e:
