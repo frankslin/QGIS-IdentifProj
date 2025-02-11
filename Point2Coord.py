@@ -62,7 +62,7 @@ class Point2Coord(QgsMapTool):
         self.p2c_isActive = True
         self.dockwidget = dockwidget
         self.data = data
-        
+        self.dockwidget.outputFrame.setColumnWidth(0,200)
     
     def classif_pt(self, point):
         """
@@ -186,12 +186,13 @@ class Point2Coord(QgsMapTool):
                         
                         ## Ajouter les coordonnées transformées à l'interface
                         crs_display = str(newpt.crs().authid())
+                        crs_name = str(newpt.crs().description())
                         x = f"{newpt.x():.0f}"
                         y = f"{newpt.y():.0f}"
                         item = QTreeWidgetItem([crs_display, x, y])
-                        item.setToolTip(0, crs_display)
-                        item.setToolTip(1, crs_display)
-                        item.setToolTip(2, crs_display)
+                        item.setToolTip(0, crs_name)
+                        item.setToolTip(1, crs_name)
+                        item.setToolTip(2, crs_name)
                         self.dockwidget.outputFrame.addTopLevelItem(item)
                 
                     except QgsCsException as e:

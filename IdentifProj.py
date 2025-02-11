@@ -217,6 +217,8 @@ class IdentifProj:
             text=self.tr(u''),
             callback=self.run,
             parent=self.iface.mainWindow())
+        
+        
 
     #--------------------------------------------------------------------------
     ### Méthodes de gestion du plugin
