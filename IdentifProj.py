@@ -378,10 +378,10 @@ class IdentifProj:
         # Fermer la barre de progression
         progress.close()
         
-        return list_valid_pt, list_valid_crs
+        return list_valid_pt, list_valid_crs, X, Y
     
     
-    def displayPoints(self, points):
+    def displayPoints(self, points, x, y):
         """
         Cette fonction s'occupe de l'affichage des points dans les différentes projections (avec les coordonées entrées par l'utilisateur')
         Ajoute une liste de points à la couche vectorielle.
@@ -392,7 +392,7 @@ class IdentifProj:
         ## Créer une couche vectorielle en WGS84 (pour correspondre au fond de carte/map)
         point_layer = QgsVectorLayer(
             "Point?crs=EPSG:4326",  
-            "Mes Points",          
+            "Projection(s) for (E=%.0fm, N=%.0fm)" % (x,y),          
             "memory"               
         )
 
@@ -465,10 +465,13 @@ class IdentifProj:
         Cette liste de dictionnaires est obtenue après le chargement du fichier json de configuration
         """
         # Appel à identifProj pour récupérer la liste des points
-        points = self.identifProj(crs_dic)[0]
+        ret = self.identifProj(crs_dic)
+        points = ret[0]
+        x = ret[2]
+        y = ret[3]
     
         # Afficher les points sur la carte
-        self.displayPoints(points)
+        self.displayPoints(points, x, y)
     
     #--------------------------------------------------------------------------
     ### Méthodes de configuration des autres éléments du plugin
