@@ -7,13 +7,13 @@ name=IdentifProj
 qgisMinimumVersion=3.0
 description=IdentifProj
 version=0.1
-author=leonie leroux
+author=Leonie Leroux, Jacques Beilin
 email=leonie.leroux@ensg.eu
 
 about=Provide a brief description of the plugin and its purpose.
 
 tracker=http://bugs
-repository=http://repo
+repository=https://gitlab.com/leo.lrx/IdentifProj
 # End of mandatory metadata
 
 # Recommended items:
