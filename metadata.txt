@@ -10,9 +10,9 @@ version=0.1
 author=Leonie Leroux, Jacques Beilin
 email=leonie.leroux@ensg.eu
 
-about=Provide a brief description of the plugin and its purpose.
+about=This QGIS plugin is an easy way to guess which map projection has been used for a location
 
-tracker=http://bugs
+tracker=https://gitlab.com/leo.lrx/IdentifProj/-/issues
 repository=https://gitlab.com/leo.lrx/IdentifProj
 # End of mandatory metadata
 
