@@ -220,6 +220,8 @@ class IdentifProj:
             parent=self.iface.mainWindow())
         
         
+        
+        
 
     #--------------------------------------------------------------------------
     ### Méthodes de gestion du plugin
