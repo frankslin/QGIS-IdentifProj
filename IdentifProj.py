@@ -39,6 +39,7 @@ from qgis.core import QgsVectorLayer
 from qgis.core import QgsField
 from qgis.core import QgsFeature
 from qgis.core import QgsApplication
+from qgis.core import QgsPathResolver
 from PyQt5.QtCore import QVariant
 from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 from qgis.PyQt.QtCore import Qt
@@ -282,8 +283,9 @@ class IdentifProj:
                     if node.name() == layerName:
                         layerFound = True
                 if (layerFound == False):
-                    map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
-                    self.loadVectorMap(map_file_path, layerName)
+                    map_file_path = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
+                    # map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
+                    self.loadVectorMap(map_file_path + "|layername=countries", layerName)
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
                 config_dir = os.path.join(script_dir, "config")
