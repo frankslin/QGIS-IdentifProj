@@ -1,5 +1,7 @@
 <RCC>
     <qresource prefix="/plugins/IdentifProj" >
         <file>icon.png</file>
+        <file>icon_full.png</file>
+        <file>ensg.png</file>
     </qresource>
 </RCC>
