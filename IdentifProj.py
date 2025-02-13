@@ -8,8 +8,8 @@
                               -------------------
         begin                : 2024-12-12
         git sha              : $Format:%H$
-        copyright            : (C) 2024 by leonie leroux
-        email                : leonie.leroux@ensg.eu
+        copyright            : (C) 2024 by leonie leroux, Jacques Beilin
+        email                : leonie.leroux@ensg.eu, jacques.beilin@ensg.eu
  ***************************************************************************/
 
 /***************************************************************************
