@@ -88,10 +88,11 @@ class IdentifProj:
 
         # initialize locale
         locale = QSettings().value('locale/userLocale')[0:2]
+        self.locale = locale
         locale_path = os.path.join(
             self.plugin_dir,
             'i18n',
-            'IdentifProj_{}.qm'.format(locale))
+            '{}.qm'.format(locale))
 
         if os.path.exists(locale_path):
             self.translator = QTranslator()
@@ -274,6 +275,8 @@ class IdentifProj:
                 # Create the dockwidget (after translation) and keep reference
                 self.dockwidget = IdentifProjDockWidget() #construction - mettre des actions ici, config
                 
+                print("Locale : %s" % self.locale)
+                
                 ## Gestion du fichier courant
                 script_dir = os.path.dirname(__file__)
                 
@@ -353,7 +356,7 @@ class IdentifProj:
         list_valid_pt = []
         
         ## Créer et configurer la barre de progression pour faire patienter l'utilisateur
-        progress = QProgressDialog("Calcul en cours...", "Annuler", 0, len(crs_dic), self.iface.mainWindow())
+        progress = QProgressDialog("Processing...", "Cancel", 0, len(crs_dic), self.iface.mainWindow())
         progress.setWindowModality(Qt.WindowModal)
         progress.setMinimumDuration(0)
         progress.setValue(0)
