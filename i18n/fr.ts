@@ -170,10 +170,10 @@ Licence : open licence 2.0
 
 Léonie Leroux / Jacques Beilin - ENSG-Geomatique - 2024-2025
 
-Plugin QGIS permettant de deniver la projection utilisée dans vos données
+Plugin QGIS permettant de deviner la projection utilisée dans vos données
 
 L&apos;outil a trois cas d&apos;usage : 
-- saisir des coordonnées projetées et obtenir tous les point spossibles dans le monde
+- saisir des coordonnées projetées et obtenir tous les points possibles dans le monde
 - cliquer sur un point sur la carte et obtenir toutes les coordonnées projetées possibles
 - déssiner une bbox et obtenir toutes les bbox projetées possibles 
 
