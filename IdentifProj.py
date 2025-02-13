@@ -85,9 +85,15 @@ class IdentifProj:
 
         # initialize plugin directory
         self.plugin_dir = os.path.dirname(__file__)
+        
+        self.loadParams()
 
         # initialize locale
-        locale = QSettings().value('locale/userLocale')[0:2]
+        try:
+            locale = self.config["locale"]
+        except:
+            locale = QSettings().value('locale/userLocale')[0:2]
+            
         self.locale = locale
         locale_path = os.path.join(
             self.plugin_dir,
@@ -119,6 +125,26 @@ class IdentifProj:
         self.p2c_isActive = False
         self.bbox_tool = None
         self.data = None
+        
+    def loadParams(self):  
+        """
+        Load json config file
+
+        Returns
+        -------
+        None.
+
+        """
+
+        try:
+            with open(os.path.join(self.plugin_dir,'config','config.json'), "r") as f:  
+                L = f.readlines()
+                s = ""
+                for l in L:
+                    s += l
+                self.config = json.loads(s)
+        except:
+            pass
 
     # noinspection PyMethodMayBeStatic
     def tr(self, message):
