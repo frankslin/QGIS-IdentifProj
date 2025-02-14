@@ -27,6 +27,12 @@ import os
 from qgis.PyQt import QtGui, QtWidgets, uic
 from qgis.PyQt.QtCore import pyqtSignal
 
+from .remove_resource_from_ui_file import removeRes
+
+
+removeRes()
+
+
 FORM_CLASS, _ = uic.loadUiType(os.path.join(
     os.path.dirname(__file__), 'IdentifProj_dockwidget_base.ui'))
 
@@ -37,6 +43,7 @@ class IdentifProjDockWidget(QtWidgets.QDockWidget, FORM_CLASS):
 
     def __init__(self, parent=None):
         """Constructor."""
+        
         super(IdentifProjDockWidget, self).__init__(parent)
         # Set up the user interface from Designer.
         # After setupUI you can access any designer object by doing
