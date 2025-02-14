@@ -13,4 +13,6 @@ This plugin has been initially developed during a third year engineering project
 
 Licence : open licence 2.0
 
+Langage of the UI : [fr, en]. Should be specified in [plugin dir]/config/config.json. 
+
 
