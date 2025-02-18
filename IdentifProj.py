@@ -57,6 +57,7 @@ import json
 # Import other functions
 from .Point2Coord import Point2Coord
 from .BBox2Coord import BBox2Coord
+from .refactor_data_crs import json2shpWGS84, json2shpCRS
 
 #import config_bbox
 
@@ -323,6 +324,14 @@ class IdentifProj:
                 json_file_path = os.path.join(config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
                     self.calc_BBox(json_file_path)
+                    
+                fileOUT = os.path.join(config_dir, "bboxWGS84.shp")
+                if not os.path.exists(fileOUT):
+                    json2shpWGS84(json_file_path, fileOUT)
+
+                fileOUT2 = os.path.join(config_dir, "bboxCRS.shp")
+                if not os.path.exists(fileOUT2):
+                    json2shpCRS(json_file_path, fileOUT2)
                 
                 ## Chargement du fichier json de configuration dans une variable utilisée dans les différentes fonctionnalités
                 self.data = self.load_crs_data(json_file_path)
