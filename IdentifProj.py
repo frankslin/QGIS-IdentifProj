@@ -593,12 +593,16 @@ class IdentifProj:
         """
         # Appel à identifProj pour récupérer la liste des points
         ret = self.identifProj(crs_dic)
-        points = ret[0]
-        x = ret[2]
-        y = ret[3]
-    
-        # Afficher les points sur la carte
-        self.displayPoints(points, x, y)
+        
+        try:
+            points = ret[0]
+            x = ret[2]
+            y = ret[3]
+        
+            # Afficher les points sur la carte
+            self.displayPoints(points, x, y)
+        except:
+            pass
     
     #--------------------------------------------------------------------------
     ### Méthodes de configuration des autres éléments du plugin
