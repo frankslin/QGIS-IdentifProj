@@ -322,7 +322,7 @@ class BBox2Coord(QgsMapTool):
                     
                         except QgsCsException as e:
                             ## Gérer l'erreur de transformation (par exemple, ignorer cette transformation)
-                            print(f"Erreur lors de la transformation vers {crs_newpt.authid()}: {e}")
+                            print(f"Erreur lors de la transformation vers {crs_newpoly.authid()}: {e}")
                             pass
                     
                     ## Affichage du polygon sur l'interface résultat
