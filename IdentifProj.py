@@ -393,46 +393,60 @@ class IdentifProj:
             print("Erreur : les coordonnées doivent être des nombres valides.")
             return
         
-        # """ Recuperation des CRS intersectes > shapefile intersect.shp """
-        # point = QgsPoint(X,Y)
-        # ftr = QgsFeature()
-        # ftr.setGeometry(point)
+        """ Recuperation des CRS intersectes > shapefile intersect.shp """
+        point = QgsPoint(X,Y)
+        ftr = QgsFeature()
+        ftr.setGeometry(point)
         
-        # crs = "epsg:4326"
-        # lyr = QgsVectorLayer('Polygon?crs=' + crs, 'CRS', "memory")
-        # lyr.startEditing()
-        # prv = lyr.dataProvider()
+        crs = "epsg:3857"
+        lyr = QgsVectorLayer('Point?crs=' + crs, 'CRS', "memory")
+        lyr.startEditing()
+        prv = lyr.dataProvider()
         
-        # prv.addFeatures([ftr])
+        prv.addFeatures([ftr])
 
-        # commited = lyr.commitChanges()
-        # if commited:
-        #     print("ok")
-        # else:
-        #     print(f'{lyr.commitErrors()}')
+        commited = lyr.commitChanges()
+        if commited:
+            print("ok")
+        else:
+            print(f'{lyr.commitErrors()}')
             
-        # # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
-        # fileTMP = '/home/beilin/point.shp'
-        # save_options = QgsVectorFileWriter.SaveVectorOptions()
-        # save_options.driverName = "ESRI Shapefile"
-        # save_options.fileEncoding = "UTF-8"
-        # transform_context = QgsProject.instance().transformContext()
-        # error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
+        try:
+            if not os.path.exists(os.path.join(self.script_dir, "tmp")):
+                os.mkdir(os.path.join(self.script_dir, "tmp"))
+        except:
+            print('Unable to create tmp dir')
+            
+        # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
+        fileTMP = os.path.join(self.script_dir, "tmp", "point.shp")
+        save_options = QgsVectorFileWriter.SaveVectorOptions()
+        save_options.driverName = "ESRI Shapefile"
+        save_options.fileEncoding = "UTF-8"
+        transform_context = QgsProject.instance().transformContext()
+        error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
 
-        # bboxWGS84 = os.path.join(config_dir, "bboxWGS84.shp")
-        # parameters = {'INPUT':bboxWGS84,
-        #               'PREDICATE':[0,1],
-        #               'INTERSECT':fileTMP,
-        #               'METHOD':0}
-        # processing.run("native:selectbylocation", parameters)
+        bboxCRS = os.path.join(self.plugin_dir, "config", "bboxCRS.shp")
+        self.lyr_bboxCRS = QgsVectorLayer(bboxCRS, 'bboxCRS', "ogr")
+        QgsProject.instance().addMapLayer(self.lyr_bboxCRS, addToLegend=False)
+        parameters = {'INPUT':bboxCRS,
+                      'PREDICATE':[0,1],
+                      'INTERSECT':fileTMP,
+                      'METHOD':0}
+        processing.run("native:selectbylocation", parameters)
 
-        # try:
-        #     os.mkdir(os.path.join(self.script_dir, "tmp"))
-        # except:
-        #     print('Unable to create tmp dir')
-        # pathLayerIntersec = os.path.join(self.script_dir, "tmp", "intersec.shp")
-        # parameters = { 'INPUT' : bboxWGS84, 'OUTPUT' : pathLayerIntersec}
-        # processing.run('native:saveselectedfeatures', parameters) 
+        try:
+            os.mkdir(os.path.join(self.script_dir, "tmp"))
+        except:
+            print('Unable to create tmp dir')
+        pathLayerIntersec = os.path.join(self.script_dir, "tmp", "intersec.shp")
+        parameters = { 'INPUT' : bboxCRS, 'OUTPUT' : pathLayerIntersec}
+        processing.run('native:saveselectedfeatures', parameters) 
+        
+        lyr_intersect = QgsVectorLayer(pathLayerIntersec, 'Candidate CRS', "ogr")
+        CandidateCRS = lyr_intersect.getFeatures()
+
+        nCandidateCrs = lyr_intersect.featureCount()
+        print("#Candidate Crs : ", nCandidateCrs)
         
         
         point = QgsPointXY(X,Y)
@@ -440,35 +454,53 @@ class IdentifProj:
         list_valid_crs = []
         list_valid_pt = []
         
-        ## Créer et configurer la barre de progression pour faire patienter l'utilisateur
-        progress = QProgressDialog("Processing...", "Cancel", 0, len(crs_dic), self.iface.mainWindow())
-        progress.setWindowModality(Qt.WindowModal)
-        progress.setMinimumDuration(0)
-        progress.setValue(0)
+        nMiniCandidateCrs = 150
+        if nCandidateCrs > nMiniCandidateCrs:
+            ## Créer et configurer la barre de progression pour faire patienter l'utilisateur
+            progress = QProgressDialog("Processing...", "Cancel", 0, nCandidateCrs, self.iface.mainWindow())
+            progress.setWindowModality(Qt.WindowModal)
+            progress.setMinimumDuration(1000)
+            progress.setValue(0)
         i = 0
         
         ## Boucle sur la liste des projections disponibles pour tester les différentes projections
-        for crs in crs_dic:
+        # for crs in crs_dic:
+        for feature in CandidateCRS:
+                
+            # Vérifier si l'utilisateur a annulé l'opération
+            if nCandidateCrs > nMiniCandidateCrs:
+                if progress.wasCanceled():
+                    break
             
             ## Gestion de la progessbar
             i+=1
-            progress.setValue(i)
+            if nCandidateCrs > nMiniCandidateCrs:
+                progress.setValue(i)
+                
+            ## Récupération des attributs du SRC  
+            attrs = feature.attributes()
+            epsg = attrs[0]
+            crs_v = QgsCoordinateReferenceSystem(epsg)
+            pt = QgsReferencedPointXY(point, crs_v)
+            list_valid_pt.append(pt)
+            list_valid_crs.append(crs_v)
             
             ## Récupérer le polygon de zone de validité de la projection dans les coordonnées de la projections
-            coordinates = crs['transform_bounds']['coordinates'][0]
-            points = [QgsPointXY(coord[0], coord[1]) for coord in coordinates]
-            polygon = QgsGeometry.fromPolygonXY([points])
+            # coordinates = crs['transform_bounds']['coordinates'][0]
+            # points = [QgsPointXY(coord[0], coord[1]) for coord in coordinates]
+            # polygon = QgsGeometry.fromPolygonXY([points])
             
             ## Test pour savoir si les coordonnées entrées se situent dans l'emprise de la projection
-            if polygon.contains(point):
-                epsg = crs['auth_id']
-                crs_v = QgsCoordinateReferenceSystem(epsg)
-                pt = QgsReferencedPointXY(point, crs_v)
-                list_valid_pt.append(pt)
-                list_valid_crs.append(crs_v)
+            # if polygon.contains(point):
+            #     epsg = crs['auth_id']
+            #     crs_v = QgsCoordinateReferenceSystem(epsg)
+            #     pt = QgsReferencedPointXY(point, crs_v)
+            #     list_valid_pt.append(pt)
+            #     list_valid_crs.append(crs_v)
                 
-        # Fermer la barre de progression
-        progress.close()
+        if nCandidateCrs > nMiniCandidateCrs:
+            # Fermer la barre de progression
+            progress.close()
         
         return list_valid_pt, list_valid_crs, X, Y
     

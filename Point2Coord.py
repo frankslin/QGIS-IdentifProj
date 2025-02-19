@@ -236,7 +236,7 @@ class Point2Coord(QgsMapTool):
             if nCandidateCrs > nMiniCandidateCrs:
                 progress = QProgressDialog("Calcul en cours...", "Annuler", 0, nCandidateCrs, self.iface.mainWindow())
                 progress.setWindowModality(Qt.WindowModal)
-                progress.setMinimumDuration(800)
+                progress.setMinimumDuration(1000)
                 progress.setValue(0)
             i = 0 
             
