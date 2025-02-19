@@ -323,7 +323,7 @@ class IdentifProj:
                 config_dir = os.path.join(script_dir, "config")
                 json_file_path = os.path.join(config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
-                    self.calc_BBox(json_file_path)
+                    self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
                     
                 fileOUT = os.path.join(config_dir, "bboxWGS84.shp")
                 if not os.path.exists(fileOUT):
@@ -567,7 +567,7 @@ class IdentifProj:
         return primary_regions, secondary_regions
     
     
-    def calc_BBox(self, json_file_path):
+    def calc_BBox(self, json_file_path, skippedCrsTypes):
         """
         Méthode qui génère le fichier de configuration json. Ce fichier renseigne pour chaque projection dans la base de données QGIS:
         une description, son code EPSG, ses zones de validité (définie avec la fonction  check_crs_bounds) et les limites de validités
@@ -592,11 +592,15 @@ class IdentifProj:
         ## Boucle sur les projections disponibles dans QGIS pour recalculer les limites de validité
         for crs_id in liste_crs:
             
-            crs = crs.fromSrsId(crs_id)
+            crs = crs.fromSrsId(crs_id);
+            crsType = crs.type()
             
             ## Gestion de la progessbar
             i+=1
             progress.setValue(i)
+            
+            if crsType in skippedCrsTypes:
+                continue
             
             if crs.isValid():
                 bounds = crs.bounds()  # Bounding box en WGS 84
@@ -604,6 +608,7 @@ class IdentifProj:
                 if not bounds.isNull():
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_WGS, crs, context)
+                    transformer.setBallparkTransformsAreAppropriate(True)
                     
                     ## On va chercher les coins de la bounding box - 2 par définition
                     x_min = bounds.xMinimum()
@@ -631,6 +636,7 @@ class IdentifProj:
                     crs_info = {
                         "auth_id": crs.authid(),
                         "name": crs.description(),
+                        "type": crs.type(),
                         "primary region": prim,
                         "sec region": sec,
                         "bounding_box_WGS84": {
