@@ -62,6 +62,7 @@ from .resources import *
 from .IdentifProj_dockwidget import IdentifProjDockWidget
 import os.path
 import json
+import copy
 
 
 class Point2Coord(QgsMapTool):
@@ -212,8 +213,17 @@ class Point2Coord(QgsMapTool):
             parameters = { 'INPUT' : bboxWGS84, 'OUTPUT' : pathLayerIntersec}
             print('native:saveselectedfeatures', parameters)
             ret = processing.run('native:saveselectedfeatures', parameters) 
-            print(ret)       
+            print(ret)   
             
+            lyr_intersect = QgsVectorLayer(pathLayerIntersec, 'Candidate CRS', "ogr")
+            CandidateCRS = lyr_intersect.getFeatures()
+
+            # nCandidateCrs = 0
+            # for feature in CandidateCRS:
+            #     nCandidateCrs += 1    
+            # # ret = CandidateCRS.rewind()
+            # print("#Candidate Crs : ", nCandidateCrs)
+            # CandidateCRS = lyr_intersect.getFeatures()
             
 
             ## On classe le point en fonction de sa zone primaire et secondaire
@@ -231,10 +241,13 @@ class Point2Coord(QgsMapTool):
             progress.setWindowModality(Qt.WindowModal)
             progress.setMinimumDuration(0)
             progress.setValue(0)
-            i = 0
+            i = 0 
+
+            nCandidateCrs = 200 # default approx value
             
             ## bouclesur le SRC filtrés
-            for crs in crs_filtre:
+            # for crs in crs_filtre:
+            for feature in CandidateCRS:
                 
                 ## Vérifier si l'utilisateur a annulé l'opération
                 if progress.wasCanceled():
@@ -242,10 +255,13 @@ class Point2Coord(QgsMapTool):
                 
                 ## Mettre à jour la barre de progression
                 i+=1
-                progress.setValue(i)
+                
+                progress.setValue(int(i/nCandidateCrs))
                 
                 ## Récupération des attributs du SRC  
-                epsg = crs["auth_id"]
+                attrs = feature.attributes()
+                epsg = attrs[0]
+                # epsg = crs["auth_id"]
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
                 bounds = crs_newpt.bounds()
                 
