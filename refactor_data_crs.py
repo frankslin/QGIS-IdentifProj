@@ -143,6 +143,8 @@ def json2shpWGS84(fileIN, fileOUT):
     
         # Add the feature to the layer using this provider (fails)
         prv.addFeatures([ftr])
+        
+    lyr.updateExtents()
 
     commited = lyr.commitChanges()
     if commited:
@@ -150,9 +152,6 @@ def json2shpWGS84(fileIN, fileOUT):
     else:
         print(f'{lyr.commitErrors()}')
         # return False
-        
-    lyr.updateExtents()
-        
         
     # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
     save_options = QgsVectorFileWriter.SaveVectorOptions()

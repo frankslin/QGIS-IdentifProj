@@ -21,30 +21,34 @@
  *                                                                         *
  ***************************************************************************/
 """
-from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
+from qgis._core import Qgis
+
+from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt, QVariant
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
+
+from PyQt5.QtWidgets import QProgressDialog, QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
+
+from qgis.core import QgsApplication
 from qgis.core import QgsPointXY
 from qgis.core import QgsCoordinateReferenceSystem
-from qgis.core import QgsReferencedPointXY
 from qgis.core import QgsCoordinateTransform
-from qgis.core import QgsProject
-from qgis.core import QgsRectangle
 from qgis.core import QgsCoordinateTransformContext
 from qgis.core import QgsCsException
-from qgis.core import QgsCoordinateReferenceSystem, QgsProviderRegistry
-from qgis.core import QgsGeometry
-from qgis.core import QgsRasterLayer
-from qgis.core import QgsVectorLayer
-from qgis.core import QgsField
 from qgis.core import QgsFeature
-from qgis.core import QgsApplication
+from qgis.core import QgsField
+from qgis.core import QgsGeometry
 from qgis.core import QgsPathResolver
-from PyQt5.QtCore import QVariant
-from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
-from qgis.PyQt.QtCore import Qt
-from qgis._core import Qgis
-from PyQt5.QtWidgets import QProgressDialog
+from qgis.core import QgsPoint
+from qgis.core import QgsProject
+from qgis.core import QgsProviderRegistry
+from qgis.core import QgsRasterLayer
+from qgis.core import QgsRectangle
+from qgis.core import QgsReferencedPointXY
+from qgis.core import QgsVectorLayer
+from qgis.core import QgsVectorFileWriter
+
+import processing
 
 # Initialize Qt resources from file resources.py
 from .resources import *
@@ -306,6 +310,8 @@ class IdentifProj:
                 
                 ## Gestion du fichier courant
                 script_dir = os.path.dirname(__file__)
+                self.script_dir = script_dir
+                self.config["script_dir"] = script_dir
                 
                 ## Chargement de la map lors du lencement du plugin - map en WGS84
                 root = QgsProject.instance().layerTreeRoot()
@@ -372,6 +378,8 @@ class IdentifProj:
         
         """
         
+        print("Coord2Point")
+        
         ## Récupération des coordonnées entrées par l'utilisateur
         x = self.dockwidget.x.text()
         y = self.dockwidget.y.text()
@@ -384,6 +392,48 @@ class IdentifProj:
         except ValueError:
             print("Erreur : les coordonnées doivent être des nombres valides.")
             return
+        
+        # """ Recuperation des CRS intersectes > shapefile intersect.shp """
+        # point = QgsPoint(X,Y)
+        # ftr = QgsFeature()
+        # ftr.setGeometry(point)
+        
+        # crs = "epsg:4326"
+        # lyr = QgsVectorLayer('Polygon?crs=' + crs, 'CRS', "memory")
+        # lyr.startEditing()
+        # prv = lyr.dataProvider()
+        
+        # prv.addFeatures([ftr])
+
+        # commited = lyr.commitChanges()
+        # if commited:
+        #     print("ok")
+        # else:
+        #     print(f'{lyr.commitErrors()}')
+            
+        # # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
+        # fileTMP = '/home/beilin/point.shp'
+        # save_options = QgsVectorFileWriter.SaveVectorOptions()
+        # save_options.driverName = "ESRI Shapefile"
+        # save_options.fileEncoding = "UTF-8"
+        # transform_context = QgsProject.instance().transformContext()
+        # error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
+
+        # bboxWGS84 = os.path.join(config_dir, "bboxWGS84.shp")
+        # parameters = {'INPUT':bboxWGS84,
+        #               'PREDICATE':[0,1],
+        #               'INTERSECT':fileTMP,
+        #               'METHOD':0}
+        # processing.run("native:selectbylocation", parameters)
+
+        # try:
+        #     os.mkdir(os.path.join(self.script_dir, "tmp"))
+        # except:
+        #     print('Unable to create tmp dir')
+        # pathLayerIntersec = os.path.join(self.script_dir, "tmp", "intersec.shp")
+        # parameters = { 'INPUT' : bboxWGS84, 'OUTPUT' : pathLayerIntersec}
+        # processing.run('native:saveselectedfeatures', parameters) 
+        
         
         point = QgsPointXY(X,Y)
         

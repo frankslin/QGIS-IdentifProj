@@ -25,21 +25,26 @@
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
-from qgis.core import QgsProject
-from qgis.core import QgsPointXY
+
 from qgis.core import QgsCoordinateReferenceSystem
-from qgis.core import QgsReferencedPointXY
 from qgis.core import QgsCoordinateTransform
-from qgis.core import QgsProject
-from qgis.core import QgsRectangle
 from qgis.core import QgsCoordinateTransformContext
 from qgis.core import QgsCsException
-from qgis.core import QgsCoordinateReferenceSystem, QgsProviderRegistry
-from qgis.core import QgsGeometry
-from qgis.core import QgsRasterLayer
-from qgis.core import QgsVectorLayer
-from qgis.core import QgsField
+from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsFeature
+from qgis.core import QgsField
+from qgis.core import QgsGeometry
+from qgis.core import QgsPoint
+from qgis.core import QgsProject
+from qgis.core import QgsPointXY
+from qgis.core import QgsProviderRegistry
+from qgis.core import QgsRasterLayer
+from qgis.core import QgsRectangle
+from qgis.core import QgsReferencedPointXY
+from qgis.core import QgsVectorLayer
+from qgis.core import QgsVectorFileWriter
+
+
 from PyQt5.QtCore import QVariant
 from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 
@@ -47,6 +52,8 @@ from qgis.gui import QgsMapTool
 from qgis.PyQt.QtCore import Qt
 from qgis._core import Qgis
 from PyQt5.QtWidgets import QProgressDialog
+
+import processing
 
 # Initialize Qt resources from file resources.py
 from .resources import *
@@ -80,6 +87,7 @@ class Point2Coord(QgsMapTool):
         self.dockwidget = dockwidget
         self.data = data
         self.config = config
+        self.script_dir = config["script_dir"]
         self.dockwidget.outputFrame.setColumnWidth(0,200)
     
     def classif_pt(self, point):
@@ -154,7 +162,60 @@ class Point2Coord(QgsMapTool):
             pt = QgsReferencedPointXY(point4326, crs_map)
             coords_text = "WGS84 Coordinates of the point : \u03BB = %.5f° \u03C6 = %.5f° " % (point4326.x(), point4326.y())
             self.dockwidget.outputPT.setPlainText(coords_text)
+            
+            """ Recuperation des CRS intersectes > shapefile intersect.shp """
+            
+            crs = "epsg:4326"
+            lyr = QgsVectorLayer('Point?crs=' + crs, 'points', "memory")
+            lyr.startEditing()
+            prv = lyr.dataProvider()
+            
+            point = QgsPoint(point4326.x(), point4326.y())
+            print(point)
+            ftr = QgsFeature()
+            ftr.setGeometry(point)
+            prv.addFeatures([ftr])
+    
+            commited = lyr.commitChanges()
+            if commited:
+                print("tmp point layer created in memory")
+            else:
+                print(f'{lyr.commitErrors()}')
                 
+            try:
+                if not os.path.exists(os.path.join(self.script_dir, "tmp")):
+                    os.mkdir(os.path.join(self.script_dir, "tmp"))
+            except:
+                print('Unable to create tmp dir')
+                
+            # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
+            fileTMP = os.path.join(self.script_dir, "tmp", "point.shp")
+            save_options = QgsVectorFileWriter.SaveVectorOptions()
+            save_options.driverName = "ESRI Shapefile"
+            save_options.fileEncoding = "UTF-8"
+            transform_context = QgsProject.instance().transformContext()
+            QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
+    
+            bboxWGS84 = os.path.join(os.path.join(self.script_dir, "config"), "bboxWGS84.shp")
+            self.lyr_bboxWGS84 = QgsVectorLayer(bboxWGS84, 'bboxWGS84', "ogr")
+            QgsProject.instance().addMapLayer(self.lyr_bboxWGS84, addToLegend=False)
+            
+            parameters = {'INPUT':bboxWGS84,
+                          'PREDICATE':[0,1],
+                          'INTERSECT':fileTMP,
+                          'METHOD':0}
+            print("native:selectbylocation", parameters)
+            ret = processing.run("native:selectbylocation", parameters)
+            print(ret)
+            
+            pathLayerIntersec = os.path.join(self.script_dir, "tmp", "intersec.shp")
+            parameters = { 'INPUT' : bboxWGS84, 'OUTPUT' : pathLayerIntersec}
+            print('native:saveselectedfeatures', parameters)
+            ret = processing.run('native:saveselectedfeatures', parameters) 
+            print(ret)       
+            
+            
+
             ## On classe le point en fonction de sa zone primaire et secondaire
             crs_point = pt.crs()
             prim, sec = self.classif_pt(pt)
