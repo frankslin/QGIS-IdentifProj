@@ -741,7 +741,7 @@ class IdentifProj:
         
         if not hasattr(self, 'point_tool') or self.point_tool is None:
             ## Crée l'outil Point2Coord uniquement s'il n'existe pas
-            self.point_tool = Point2Coord(self.iface, self.dockwidget, self.data)
+            self.point_tool = Point2Coord(self.iface, self.dockwidget, self.data, self.config)
         
         ## Active l'outil pour récupérer les coordonnées sur la carte
         self.iface.mapCanvas().setMapTool(self.point_tool)

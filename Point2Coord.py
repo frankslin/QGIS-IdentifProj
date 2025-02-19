@@ -65,7 +65,7 @@ class Point2Coord(QgsMapTool):
     intéractions sur la carte (notmment utiliser des méthodes déjà implémentées)
     """
     
-    def __init__(self, iface, dockwidget, data):
+    def __init__(self, iface, dockwidget, data, config):
         """
         Constructeur
 
@@ -79,6 +79,7 @@ class Point2Coord(QgsMapTool):
         self.p2c_isActive = True
         self.dockwidget = dockwidget
         self.data = data
+        self.config = config
         self.dockwidget.outputFrame.setColumnWidth(0,200)
     
     def classif_pt(self, point):
@@ -187,7 +188,7 @@ class Point2Coord(QgsMapTool):
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
                 bounds = crs_newpt.bounds()
                 
-                skippedCrsTypes = [1, 2, 3, 4, 5, 7]
+                skippedCrsTypes =  self.config["skippedCrsTypes"] 
                 ## Vérifier si le point est dans les limites de la projection + si ce n'est pas un SRC ESRI
                 if bounds.contains(pt) and not crs_newpt.authid().startswith("ESRI") and not crs_newpt.type() in skippedCrsTypes:
                 
