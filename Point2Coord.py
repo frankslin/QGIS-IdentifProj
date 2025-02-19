@@ -218,13 +218,8 @@ class Point2Coord(QgsMapTool):
             lyr_intersect = QgsVectorLayer(pathLayerIntersec, 'Candidate CRS', "ogr")
             CandidateCRS = lyr_intersect.getFeatures()
 
-            # nCandidateCrs = 0
-            # for feature in CandidateCRS:
-            #     nCandidateCrs += 1    
-            # # ret = CandidateCRS.rewind()
-            # print("#Candidate Crs : ", nCandidateCrs)
-            # CandidateCRS = lyr_intersect.getFeatures()
-            
+            nCandidateCrs = lyr_intersect.featureCount()
+            print("#Candidate Crs : ", nCandidateCrs)
 
             ## On classe le point en fonction de sa zone primaire et secondaire
             crs_point = pt.crs()
@@ -237,26 +232,27 @@ class Point2Coord(QgsMapTool):
             crs_filtre = [item for item in data if sec in item.get("sec region", [])]
             
             ## Créer et configurer la barre de progression
-            progress = QProgressDialog("Calcul en cours...", "Annuler", 0, len(crs_filtre), self.iface.mainWindow())
-            progress.setWindowModality(Qt.WindowModal)
-            progress.setMinimumDuration(0)
-            progress.setValue(0)
+            nMiniCandidateCrs = 250
+            if nCandidateCrs > nMiniCandidateCrs:
+                progress = QProgressDialog("Calcul en cours...", "Annuler", 0, len(crs_filtre), self.iface.mainWindow())
+                progress.setWindowModality(Qt.WindowModal)
+                progress.setMinimumDuration(0)
+                progress.setValue(0)
             i = 0 
-
-            nCandidateCrs = 200 # default approx value
             
             ## bouclesur le SRC filtrés
             # for crs in crs_filtre:
             for feature in CandidateCRS:
                 
                 ## Vérifier si l'utilisateur a annulé l'opération
-                if progress.wasCanceled():
-                    break
+                if nCandidateCrs > nMiniCandidateCrs:
+                    if progress.wasCanceled():
+                        break
                 
                 ## Mettre à jour la barre de progression
                 i+=1
-                
-                progress.setValue(int(i/nCandidateCrs))
+                if nCandidateCrs > nMiniCandidateCrs:
+                    progress.setValue(int(i/nCandidateCrs))
                 
                 ## Récupération des attributs du SRC  
                 attrs = feature.attributes()
@@ -303,7 +299,8 @@ class Point2Coord(QgsMapTool):
                 self.dockwidget.outputFrame.sortByColumn(0, Qt.AscendingOrder)
                 
             ## Fermer la barre de progression
-            progress.close()
+            if nCandidateCrs > nMiniCandidateCrs:
+                progress.close()
                 
                 
             
