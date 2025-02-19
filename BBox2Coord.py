@@ -75,7 +75,7 @@ class BBox2Coord(QgsMapTool):
     """
     
     ### Construction de la classe
-    def __init__(self, iface, dockwidget, data):
+    def __init__(self, iface, dockwidget, data, config):
         """
         Constructeur
 
@@ -94,6 +94,7 @@ class BBox2Coord(QgsMapTool):
         self.end_point = None
         self.is_drawing = False  # État pour savoir si on dessine
         self.dockwidget = dockwidget
+        self.config = config
         self.data = data
         
     ### Méthodes intermédiaire
@@ -219,7 +220,12 @@ class BBox2Coord(QgsMapTool):
     def finalize_bounding_box(self):
         """
         Méthode qui calcul les coordonnées de la BBox finale (lorsque l'utilisateur a fait deux clics gauche)
+                                                              
+                                                            
         """
+        
+        skippedCrsTypes =  self.config["skippedCrsTypes"] 
+        skippedAutorities = self.config["skippedAutorities"]
         
         ## Test si l'utilisateur a bien fait deux clics gauche (les deux coins du rectangle)
         if self.start_point and self.end_point:
@@ -292,8 +298,16 @@ class BBox2Coord(QgsMapTool):
                 crs_newpoly = QgsCoordinateReferenceSystem(epsg)
                 bounds = crs_newpoly.bounds()
                 
-                ## Vérifier si le point est dans les limites + si ce n'est pas un crs ESRI
-                if bounds.contains(poly_rec) and not crs_newpoly.authid().startswith("ESRI"):
+                ## Vérifier si le point est dans les limites + si ce n'est pas un crs qu'on ne veut pas lister
+                boundsCheck = False
+                if self.dockwidget.strictInclusion.isChecked():
+                    if bounds.contains(poly_rec):
+                        boundsCheck = True
+                else:
+                    if bounds.intersects(poly_rec):
+                        boundsCheck = True
+                    
+                if boundsCheck and not crs_newpoly.authid()[:4] in skippedAutorities and not crs_newpoly.type() in skippedCrsTypes:
                 
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_poly, crs_newpoly, context)

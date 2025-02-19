@@ -135,7 +135,12 @@ class Point2Coord(QgsMapTool):
         différentes projections (+ affichage des résultats dans l'interface)
         
         event: évènement à venir détecter (le clic sur la carte)
+        
+        
         """
+        
+        skippedCrsTypes =  self.config["skippedCrsTypes"] 
+        skippedAutorities = self.config["skippedAutorities"]
         
         ## Définition du crs de la carte (reste la même pendant tout le projet)
         crs_map = QgsCoordinateReferenceSystem("EPSG:4326")
@@ -260,9 +265,9 @@ class Point2Coord(QgsMapTool):
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
                 bounds = crs_newpt.bounds()
                 
-                skippedCrsTypes =  self.config["skippedCrsTypes"] 
+                
                 ## Vérifier si le point est dans les limites de la projection + si ce n'est pas un SRC ESRI
-                if bounds.contains(pt) and not crs_newpt.authid().startswith("ESRI") and not crs_newpt.type() in skippedCrsTypes:
+                if bounds.contains(pt) and not crs_newpt.authid()[:4] in skippedAutorities and not crs_newpt.type() in skippedCrsTypes:
                 
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_point, crs_newpt, context)

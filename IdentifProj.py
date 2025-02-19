@@ -851,7 +851,7 @@ class IdentifProj:
         
         if not hasattr(self, 'bbox_tool') or self.bbox_tool is None:
             ## Crée l'outil BBox2Coord uniquement s'il n'existe pas
-            self.bbox_tool = BBox2Coord(self.iface, self.dockwidget, self.data)
+            self.bbox_tool = BBox2Coord(self.iface, self.dockwidget, self.data, self.config)
         
         ## Active l'outil pour récupérer les coordonnées sur la carte
         self.iface.mapCanvas().setMapTool(self.bbox_tool)

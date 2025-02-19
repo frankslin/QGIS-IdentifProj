@@ -77,19 +77,6 @@ p, li { white-space: pre-wrap; }
             </property>
            </widget>
           </item>
-          <item row="1" column="2">
-           <spacer name="verticalSpacer_3">
-            <property name="orientation">
-             <enum>Qt::Vertical</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>20</width>
-              <height>40</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
           <item row="3" column="2">
            <widget class="QLineEdit" name="y"/>
           </item>
@@ -109,6 +96,19 @@ p, li { white-space: pre-wrap; }
           </item>
          </layout>
         </item>
+        <item row="1" column="0">
+         <spacer name="verticalSpacer_3">
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>20</width>
+            <height>40</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
        </layout>
       </widget>
       <widget class="QWidget" name="point2coord_2">
@@ -118,20 +118,20 @@ p, li { white-space: pre-wrap; }
        <layout class="QGridLayout" name="gridLayout_8">
         <item row="0" column="0">
          <layout class="QGridLayout" name="gridLayout_point2coord">
-          <item row="4" column="0">
-           <widget class="QPushButton" name="des_p2c">
-            <property name="text">
-             <string>Turn off selection tool</string>
-            </property>
-           </widget>
-          </item>
-          <item row="2" column="0">
+          <item row="3" column="0">
            <widget class="QTextEdit" name="outputPT">
             <property name="maximumSize">
              <size>
               <width>16777215</width>
               <height>30</height>
              </size>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QPushButton" name="act_p2c">
+            <property name="text">
+             <string>Activate Selection Tool</string>
             </property>
            </widget>
           </item>
@@ -164,7 +164,7 @@ p, li { white-space: pre-wrap; }
             </property>
            </widget>
           </item>
-          <item row="3" column="0">
+          <item row="4" column="0">
            <widget class="QTreeWidget" name="outputFrame">
             <property name="baseSize">
              <size>
@@ -178,6 +178,12 @@ p, li { white-space: pre-wrap; }
             <property name="alternatingRowColors">
              <bool>true</bool>
             </property>
+            <property name="sortingEnabled">
+             <bool>true</bool>
+            </property>
+            <attribute name="headerShowSortIndicator" stdset="0">
+             <bool>true</bool>
+            </attribute>
             <column>
              <property name="text">
               <string>EPSG</string>
@@ -195,10 +201,10 @@ p, li { white-space: pre-wrap; }
             </column>
            </widget>
           </item>
-          <item row="1" column="0">
-           <widget class="QPushButton" name="act_p2c">
+          <item row="2" column="0">
+           <widget class="QPushButton" name="des_p2c">
             <property name="text">
-             <string>Activate Selection Tool</string>
+             <string>Turn off selection tool</string>
             </property>
            </widget>
           </item>
@@ -212,25 +218,8 @@ p, li { white-space: pre-wrap; }
        </attribute>
        <layout class="QGridLayout" name="gridLayout_7">
         <item row="0" column="0">
-         <layout class="QGridLayout" name="gridLayout_bbox2coord" rowstretch="0,0,0,0,0" columnstretch="0" rowminimumheight="0,0,0,0,0" columnminimumwidth="0">
-          <item row="2" column="0">
-           <widget class="QTextEdit" name="polywgs84">
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>50</height>
-             </size>
-            </property>
-           </widget>
-          </item>
-          <item row="4" column="0">
-           <widget class="QPushButton" name="desBBox">
-            <property name="text">
-             <string>Disable BBox Tool</string>
-            </property>
-           </widget>
-          </item>
-          <item row="3" column="0">
+         <layout class="QGridLayout" name="gridLayout_bbox2coord" rowstretch="0,0,0,0,0,0" columnstretch="0" rowminimumheight="0,0,0,0,0,0" columnminimumwidth="0">
+          <item row="5" column="0">
            <widget class="QTreeWidget" name="outputPoly">
             <property name="toolTipDuration">
              <number>5</number>
@@ -238,6 +227,12 @@ p, li { white-space: pre-wrap; }
             <property name="alternatingRowColors">
              <bool>true</bool>
             </property>
+            <property name="sortingEnabled">
+             <bool>true</bool>
+            </property>
+            <attribute name="headerShowSortIndicator" stdset="0">
+             <bool>true</bool>
+            </attribute>
             <column>
              <property name="text">
               <string>EPSG</string>
@@ -250,10 +245,27 @@ p, li { white-space: pre-wrap; }
             </column>
            </widget>
           </item>
+          <item row="2" column="0">
+           <widget class="QPushButton" name="desBBox">
+            <property name="text">
+             <string>Disable BBox Tool</string>
+            </property>
+           </widget>
+          </item>
           <item row="1" column="0">
            <widget class="QPushButton" name="createBBox">
             <property name="text">
              <string>Activate BBox Tool</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0">
+           <widget class="QTextEdit" name="polywgs84">
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>50</height>
+             </size>
             </property>
            </widget>
           </item>
@@ -278,6 +290,16 @@ p, li { white-space: pre-wrap; }
             </property>
             <property name="textInteractionFlags">
              <set>Qt::LinksAccessibleByKeyboard|Qt::LinksAccessibleByMouse</set>
+            </property>
+           </widget>
+          </item>
+          <item row="3" column="0">
+           <widget class="QCheckBox" name="strictInclusion">
+            <property name="text">
+             <string>CRS bounds stricly include bbox</string>
+            </property>
+            <property name="checked">
+             <bool>true</bool>
             </property>
            </widget>
           </item>
@@ -319,7 +341,7 @@ world
 - draw a bbox and find all the projected bboxes
 
 This plugin has been initially developed during a third year engineering
-project at ENSG ([https://www.ensg.eu)](https://www.ensg.eu)\n\nLicence)
+project at ENSG ([https://www.ensg.eu)](https://www.ensg.eu\n\nLicence)
 
 Licence : open licence 2.0
 
@@ -341,7 +363,7 @@ p, li { white-space: pre-wrap; }
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;- click on a location on the map and find all the possible projected coordinates&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;- draw a bbox and find all the projected bboxes&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:9pt;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;This plugin has been initially developed during a third year engineering project at ENSG (&lt;/span&gt;&lt;a href=&quot;https://www.ensg.eu)\n\nLicence&quot;&gt;&lt;span style=&quot; font-size:9pt; text-decoration: underline; color:#0000ff;&quot;&gt;https://www.ensg.eu)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;This plugin has been initially developed during a third year engineering project at ENSG (&lt;/span&gt;&lt;a href=&quot;https://www.ensg.eu\n\nLicence&quot;&gt;&lt;span style=&quot; font-size:9pt; text-decoration: underline; color:#0000ff;&quot;&gt;https://www.ensg.eu)&lt;/span&gt;&lt;/a&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:9pt; text-decoration: underline; color:#0000ff;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
 &lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:9pt;&quot;&gt;Licence : open licence 2.0&lt;/span&gt;&lt;/p&gt;
 &lt;p style=&quot;-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:9pt;&quot;&gt;&lt;br /&gt;&lt;/p&gt;
