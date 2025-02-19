@@ -10,11 +10,7 @@ version=0.1
 author=Leonie Leroux, Jacques Beilin
 email=leonie.leroux@ensg.eu, jacques.beilin@ensg.eu
 
-about=This QGIS plugin is an easy way to guess which map projection has been used for a location
-The plugin has 3 use cases : 
-- type projected coordinates and get all thez possible points all over the world
-- click on a location on the map and find all the possible projected coordinates
-- draw a bbox and find all the projected bboxes 
+about=This QGIS plugin is an easy way to guess which map projection has been used for a location 
 
 tracker=https://gitlab.com/leo.lrx/IdentifProj/-/issues
 repository=https://gitlab.com/leo.lrx/IdentifProj
@@ -27,7 +23,7 @@ hasProcessingProvider=no
 # changelog=
 
 # Tags are comma separated with spaces allowed
-tags=python
+tags=geodesy,CRS,projection
 
 homepage=https://gitlab.com/leo.lrx/IdentifProj
 category=Plugins
