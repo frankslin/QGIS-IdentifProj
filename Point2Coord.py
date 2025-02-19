@@ -223,20 +223,20 @@ class Point2Coord(QgsMapTool):
 
             ## On classe le point en fonction de sa zone primaire et secondaire
             crs_point = pt.crs()
-            prim, sec = self.classif_pt(pt)
+            # prim, sec = self.classif_pt(pt)
             
-            ## Récupération des données de configuration sous la forme d'un dictionnaire
-            data = self.data
+            # ## Récupération des données de configuration sous la forme d'un dictionnaire
+            # data = self.data
             
-            ## On filtre les SRC disponibles pour ne cibler que les SRC valides dans la zone du point (gain de temps)
-            crs_filtre = [item for item in data if sec in item.get("sec region", [])]
+            # ## On filtre les SRC disponibles pour ne cibler que les SRC valides dans la zone du point (gain de temps)
+            # crs_filtre = [item for item in data if sec in item.get("sec region", [])]
             
             ## Créer et configurer la barre de progression
-            nMiniCandidateCrs = 250
+            nMiniCandidateCrs = 0
             if nCandidateCrs > nMiniCandidateCrs:
-                progress = QProgressDialog("Calcul en cours...", "Annuler", 0, len(crs_filtre), self.iface.mainWindow())
+                progress = QProgressDialog("Calcul en cours...", "Annuler", 0, nCandidateCrs, self.iface.mainWindow())
                 progress.setWindowModality(Qt.WindowModal)
-                progress.setMinimumDuration(0)
+                progress.setMinimumDuration(800)
                 progress.setValue(0)
             i = 0 
             
@@ -252,7 +252,7 @@ class Point2Coord(QgsMapTool):
                 ## Mettre à jour la barre de progression
                 i+=1
                 if nCandidateCrs > nMiniCandidateCrs:
-                    progress.setValue(int(i/nCandidateCrs))
+                    progress.setValue(i)
                 
                 ## Récupération des attributs du SRC  
                 attrs = feature.attributes()
