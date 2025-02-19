@@ -231,7 +231,10 @@ class BBox2Coord(QgsMapTool):
             ## Créer un rectangle final basé sur les deux points
             self.update_rubber_band(self.start_point, self.end_point)
             rect = QgsRectangle(self.start_point, self.end_point)
-            txt = f"BBox coordinates (in WGS84): {rect}"#".toString()}"
+            # txt = f"BBox coordinates (in WGS84): {rect}"#".toString()}"
+            
+            txt = "Bbox (WGS84) : \u03BB = %.5f° \u03C6 = %.5f° to \u03BB = %.5f° \u03C6 = %.5f°" % (self.start_point.x(), self.start_point.y(), self.end_point.x(), self.end_point.y())
+            
             self.dockwidget.polywgs84.setPlainText(txt)
             
             ## Convertir le rectangle en un polygone + créer un QgsRectangle 
@@ -311,8 +314,11 @@ class BBox2Coord(QgsMapTool):
                     ## Affichage du polygon sur l'interface résultat
                     polygon = QgsGeometry.fromPolygonXY([new_poly_pt])
                     crs_display = str(crs_newpoly.authid()) 
+                    crs_name = str(crs_newpoly.description())
                     poly_display = str(polygon)  
-                    item = QTreeWidgetItem([crs_display, poly_display])
+                    item = QTreeWidgetItem([crs_display, crs_name])
+                    item.setToolTip(0, poly_display)
+                    item.setToolTip(1, poly_display)
                     self.dockwidget.outputPoly.addTopLevelItem(item)
                     
                     

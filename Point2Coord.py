@@ -89,7 +89,6 @@ class Point2Coord(QgsMapTool):
         self.data = data
         self.config = config
         self.script_dir = config["script_dir"]
-        self.dockwidget.outputFrame.setColumnWidth(0,200)
     
     def classif_pt(self, point):
         """

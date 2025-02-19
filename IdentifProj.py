@@ -308,6 +308,9 @@ class IdentifProj:
                 
                 print("Locale : %s" % self.locale)
                 
+                self.dockwidget.outputPoly.setColumnWidth(0,200)
+                self.dockwidget.outputFrame.setColumnWidth(0,200)
+                
                 ## Gestion du fichier courant
                 script_dir = os.path.dirname(__file__)
                 self.script_dir = script_dir
