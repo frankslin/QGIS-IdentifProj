@@ -26,32 +26,32 @@ from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction
 
+from PyQt5.QtWidgets import QTreeWidgetItem, QProgressDialog
+
+
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
-from qgis.core import QgsCoordinateTransformContext
+# from qgis.core import QgsCoordinateTransformContext
 from qgis.core import QgsCsException
-from qgis.core import QgsCoordinateReferenceSystem
+# from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsFeature
-from qgis.core import QgsField
-from qgis.core import QgsGeometry
+# from qgis.core import QgsField
+# from qgis.core import QgsGeometry
 from qgis.core import QgsPoint
 from qgis.core import QgsProject
-from qgis.core import QgsPointXY
-from qgis.core import QgsProviderRegistry
-from qgis.core import QgsRasterLayer
+# from qgis.core import QgsPointXY
+# from qgis.core import QgsProviderRegistry
+# from qgis.core import QgsRasterLayer
 from qgis.core import QgsRectangle
 from qgis.core import QgsReferencedPointXY
 from qgis.core import QgsVectorLayer
 from qgis.core import QgsVectorFileWriter
 
 
-from PyQt5.QtCore import QVariant
-from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
-
 from qgis.gui import QgsMapTool
-from qgis.PyQt.QtCore import Qt
-from qgis._core import Qgis
-from PyQt5.QtWidgets import QProgressDialog
+# from qgis.PyQt.QtCore import Qt
+# from qgis._core import Qgis
+
 
 import processing
 

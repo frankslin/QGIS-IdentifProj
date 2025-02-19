@@ -423,7 +423,7 @@ class IdentifProj:
         save_options.driverName = "ESRI Shapefile"
         save_options.fileEncoding = "UTF-8"
         transform_context = QgsProject.instance().transformContext()
-        error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
+        QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
 
         bboxCRS = os.path.join(self.plugin_dir, "config", "bboxCRS.shp")
         self.lyr_bboxCRS = QgsVectorLayer(bboxCRS, 'bboxCRS', "ogr")
