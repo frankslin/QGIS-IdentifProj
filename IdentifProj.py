@@ -672,7 +672,7 @@ class IdentifProj:
         crs_json = []
         
         ## Créer et configurer la barre de progression - pour faire patienter l'utilisateur
-        progress = QProgressDialog("Création du fichier de configuration en cours...", "Annuler", 0, len(liste_crs), self.iface.mainWindow())
+        progress = QProgressDialog("Building CRS database...", "Cancel", 0, len(liste_crs), self.iface.mainWindow())
         progress.setWindowModality(Qt.WindowModal)
         progress.setMinimumDuration(0)
         progress.setValue(0)
@@ -713,7 +713,7 @@ class IdentifProj:
                         c_uu = transformer.transform(QgsPointXY(x_max,y_max))
                         c_ul = transformer.transform(QgsPointXY(x_max,y_min))
                     except QgsCsException as e:
-                        print(f"Erreur de transformation pour EPSG:{crs} : {e}")
+                        print(f"Transformation error for EPSG:{crs} : {e}")
                         continue
                     
                     coord_poly = [[c_ll.x(), c_ll.y()], [c_lu.x(), c_lu.y()], [c_uu.x(), c_uu.y()], [c_ul.x(), c_ul.y()], [c_ll.x(), c_ll.y()]]
@@ -754,16 +754,16 @@ class IdentifProj:
         ## Vérifier si le dossier 'config' existe, sinon le créer
         if not os.path.exists(config_dir):
             os.makedirs(config_dir)
-            print(f"Dossier 'config' créé à : {config_dir}")
+            print(f"'config' directory created : {config_dir}")
         else:
-            print(f"Dossier 'config' déjà existant à : {config_dir}")
+            print(f"'config' directory already exists at : {config_dir}")
     
         ## Définir le chemin du fichier JSON dans le dossier 'config' + exporter
         output_file = json_file_path
         with open(output_file, "w", encoding="utf-8") as f:
             json.dump(crs_json, f, ensure_ascii=False, indent=4)
         
-        print(f"Fichier JSON généré : {output_file}")
+        print(f"Json created at : {output_file}")
         
         
     def load_crs_data(self, filename):
@@ -781,11 +781,11 @@ class IdentifProj:
             return data
         
         except FileNotFoundError:
-            print(f"Erreur : le fichier {filename} est introuvable.")
+            print(f"Error : unable to find {filename}")
         except json.JSONDecodeError as e:
-            print(f"Erreur de décodage JSON dans {filename} : {e}")
+            print(f"Error : unable to parse {filename} : {e}")
         except Exception as e:
-            print(f"Erreur inattendue : {e}")
+            print(f"Error : {e}")
         return {}
     
     
@@ -801,12 +801,12 @@ class IdentifProj:
 
         if not layer.isValid():
             ## Si le fichier n'est pas valide, afficher une erreur
-            print(f"Erreur : le fichier TIFF '{filename}' n'est pas valide.")
+            print(f"Error : unable to load '{filename}'.")
             return
 
         ## Ajouter la couche au projet actuel
         QgsProject.instance().addMapLayer(layer)
-        print(f"Le fichier '{filename}' a été chargé avec succès.")
+        print(f"'{filename}' loaded")
         
     def loadVectorMap(self, fileName, layerName=""):
         """
