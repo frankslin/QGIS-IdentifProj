@@ -1,5 +1,5 @@
 {
-	"locale": "fr" ,
+	"locale": "en" ,
 	"skippedCrsTypes": [1, 2, 3, 4, 5, 7],
 	"skippedAutorities": ["ESRI"]
 }

@@ -90,6 +90,8 @@ class IdentifProj:
 
         # initialize plugin directory
         self.plugin_dir = os.path.dirname(__file__)
+        self.config_dir = os.path.join(self.plugin_dir, "config")
+        self.tmp_dir = os.path.join(self.plugin_dir, "tmp")
         
         self.loadParams()
 
@@ -251,9 +253,7 @@ class IdentifProj:
             callback=self.run,
             parent=self.iface.mainWindow())
         
-        
-        
-        
+    
 
     #--------------------------------------------------------------------------
     ### Méthodes de gestion du plugin
@@ -312,9 +312,10 @@ class IdentifProj:
                 self.dockwidget.outputFrame.setColumnWidth(0,200)
                 
                 ## Gestion du fichier courant
-                script_dir = os.path.dirname(__file__)
-                self.script_dir = script_dir
-                self.config["script_dir"] = script_dir
+                self.script_dir = os.path.dirname(__file__)
+                self.config["script_dir"] = self.script_dir
+                self.config["config_dir"] = self.config_dir
+                self.config["tmp_dir"] = self.tmp_dir
                 
                 ## Chargement de la map lors du lencement du plugin - map en WGS84
                 root = QgsProject.instance().layerTreeRoot()
@@ -329,18 +330,19 @@ class IdentifProj:
                     self.loadVectorMap(map_file_path + "|layername=countries", layerName)
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
-                config_dir = os.path.join(script_dir, "config")
-                json_file_path = os.path.join(config_dir, "crs_with_bounds.json")
+
+                json_file_path = os.path.join(self.config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
                     self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
                     
-                fileOUT = os.path.join(config_dir, "bboxWGS84.shp")
-                if not os.path.exists(fileOUT):
-                    json2shpWGS84(json_file_path, fileOUT)
-
-                fileOUT2 = os.path.join(config_dir, "bboxCRS.shp")
-                if not os.path.exists(fileOUT2):
-                    json2shpCRS(json_file_path, fileOUT2)
+                if os.path.exists(json_file_path):
+                    fileOUT = os.path.join(self.config_dir, "bboxWGS84.shp")
+                    if not os.path.exists(fileOUT):
+                        json2shpWGS84(json_file_path, fileOUT)
+    
+                    fileOUT2 = os.path.join(self.config_dir, "bboxCRS.shp")
+                    if not os.path.exists(fileOUT2):
+                        json2shpCRS(json_file_path, fileOUT2)
                 
                 ## Chargement du fichier json de configuration dans une variable utilisée dans les différentes fonctionnalités
                 self.data = self.load_crs_data(json_file_path)
@@ -414,9 +416,11 @@ class IdentifProj:
         else:
             print(f'{lyr.commitErrors()}')
             
+        
         try:
-            if not os.path.exists(os.path.join(self.script_dir, "tmp")):
-                os.mkdir(os.path.join(self.script_dir, "tmp"))
+            if not os.path.exists(self.tmp_dir):
+                os.mkdir(self.tmp_dir)
+                
         except:
             print('Unable to create tmp dir')
             
@@ -607,7 +611,7 @@ class IdentifProj:
     #--------------------------------------------------------------------------
     ### Méthodes de configuration des autres éléments du plugin
         
-    def check_crs_bounds(self, crs):
+    def check_crs_bounds(self, crs, bounds):
         """
         Méthode qui assigne à chaque projection une (ou plusieurs) partie du monde pour laquelle cette projection est valide
         
@@ -616,9 +620,6 @@ class IdentifProj:
         primary_regions: liste de String ; correspond aux premières zones de validité de la projection
         secondary_regions: liste de String ; correspond aux secondes zones de validité de la projection
         """
-        
-        ## Zone de validité de la projection en WGS84 (QgsRectangle)
-        bounds = crs.bounds()
         
         ## Définir les différentes parties du monde sous la forme de QgsRectangle
         west = QgsRectangle(-180.0, -90.0, -60.0, 90.0)
@@ -672,11 +673,18 @@ class IdentifProj:
         crs_json = []
         
         ## Créer et configurer la barre de progression - pour faire patienter l'utilisateur
-        progress = QProgressDialog("Building CRS database...", "Cancel", 0, len(liste_crs), self.iface.mainWindow())
+        progress = QProgressDialog("Building CRS database...\nThis task will be done only one time, at first start of the plugin", "Cancel", 0, len(liste_crs), self.iface.mainWindow())
         progress.setWindowModality(Qt.WindowModal)
         progress.setMinimumDuration(0)
+        progress.setCancelButton(None)
         progress.setValue(0)
         i = 0
+        
+        log = os.path.join(self.tmp_dir, "crs_database.log")
+        Llog = []
+        
+        # context = QgsProject.instance().transformContext()
+        context = QgsCoordinateTransformContext()
         
         ## Boucle sur les projections disponibles dans QGIS pour recalculer les limites de validité
         for crs_id in liste_crs:
@@ -695,7 +703,9 @@ class IdentifProj:
                 bounds = crs.bounds()  # Bounding box en WGS 84
                 
                 if not bounds.isNull():
-                    context = QgsProject.instance().transformContext()
+                    
+                    # context.allowFallbackTransform(crs_WGS, crs)
+                    
                     transformer = QgsCoordinateTransform(crs_WGS, crs, context)
                     transformer.setBallparkTransformsAreAppropriate(True)
                     
@@ -713,13 +723,13 @@ class IdentifProj:
                         c_uu = transformer.transform(QgsPointXY(x_max,y_max))
                         c_ul = transformer.transform(QgsPointXY(x_max,y_min))
                     except QgsCsException as e:
-                        print(f"Transformation error for EPSG:{crs} : {e}")
+                        Llog.append(f"Transformation error for EPSG:{crs} : {e}")
                         continue
                     
                     coord_poly = [[c_ll.x(), c_ll.y()], [c_lu.x(), c_lu.y()], [c_uu.x(), c_uu.y()], [c_ul.x(), c_ul.y()], [c_ll.x(), c_ll.y()]]
                     
                     ## On cherche les zones de validés grossière de la projection
-                    prim, sec = self.check_crs_bounds(crs)
+                    prim, sec = self.c-heck_crs_bounds(crs, bounds)
                     
                     ## On rempli les différents du json pour chaque projection
                     crs_info = {
