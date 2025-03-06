@@ -33,8 +33,16 @@ from qgis.core import QgsFeature
 from qgis.core import QgsProject
 from qgis.core import QgsVectorFileWriter
 from qgis.core import QgsField
-from PyQt5.QtCore import QVariant, QMetaType
 
+try:
+    from PyQt5.QtCore import QVariant
+except:
+    pass
+    
+try:
+    from PyQt5.QtCore import QMetaType
+except:
+    pass
 
 def load_data_crs(filename):
     """
@@ -130,8 +138,15 @@ def json2shpWGS84(fileIN, fileOUT):
     lyr.startEditing()
     # Set an object for the data provider for the layer
     prv = lyr.dataProvider()
-    prv.addAttributes([QgsField("auth_id",  type=QMetaType.QString, len=254), 
-                       QgsField("name",  type=QMetaType.QString, len=254)]) 
+    
+    try:
+        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
+        fname = QgsField("name",  type=QMetaType.QString, len=254)
+    except:
+        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
+        fname = QgsField("name",  type=QVariant.String, len=254)
+    
+    prv.addAttributes([fAuthid, fname]) 
     lyr.updateFields()     
     
     for jsonCRS in data:
@@ -188,8 +203,15 @@ def json2shpCRS(fileIN, fileOUT):
     lyr.startEditing()
     # Set an object for the data provider for the layer
     prv = lyr.dataProvider()
-    prv.addAttributes([QgsField("auth_id",  type=QMetaType.QString, len=254), 
-                       QgsField("name",  type=QMetaType.QString, len=254)]) 
+    
+    try:
+        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
+        fname = QgsField("name",  type=QMetaType.QString, len=254)
+    except:
+        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
+        fname = QgsField("name",  type=QVariant.String, len=254)
+    
+    prv.addAttributes([fAuthid, fname]) 
     lyr.updateFields()     
     
     for jsonCRS in data:
