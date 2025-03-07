@@ -6,7 +6,7 @@
 name=IdentifProj
 qgisMinimumVersion=3.0
 description=IdentifProj
-version=0.2
+version=0.3
 author=Leonie Leroux & Jacques Beilin - ENSG-Geomatique
 email=leonie.leroux@ensg.eu, jacques.beilin@ensg.eu
 

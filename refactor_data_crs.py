@@ -146,7 +146,7 @@ def json2shpWGS84(fileIN, fileOUT):
         fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
         fname = QgsField("name",  type=QVariant.String, len=254)
     
-    prv.addAttributes([fAuthid, fname]) 
+    prv.addAttributes([fAuthid, fname])
     lyr.updateFields()     
     
     for jsonCRS in data:

@@ -729,7 +729,7 @@ class IdentifProj:
                     coord_poly = [[c_ll.x(), c_ll.y()], [c_lu.x(), c_lu.y()], [c_uu.x(), c_uu.y()], [c_ul.x(), c_ul.y()], [c_ll.x(), c_ll.y()]]
                     
                     ## On cherche les zones de validés grossière de la projection
-                    prim, sec = self.c-heck_crs_bounds(crs, bounds)
+                    prim, sec = self.check_crs_bounds(crs, bounds)
                     
                     ## On rempli les différents du json pour chaque projection
                     crs_info = {
