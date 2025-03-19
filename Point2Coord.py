@@ -263,16 +263,19 @@ class Point2Coord(QgsMapTool):
                 epsg = attrs[0]
                 # epsg = crs["auth_id"]
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
+                try:
+                    type_crs_newpt = crs_newpt.type()
+                    if type_crs_newpt in skippedCrsTypes:
+                        continue
+                except:
+                    type_crs_newpt= ""
                 bounds = crs_newpt.bounds()
                 
-                
                 ## Vérifier si le point est dans les limites de la projection + si ce n'est pas un SRC ESRI
-                if bounds.contains(pt) and not crs_newpt.authid()[:4] in skippedAutorities and not crs_newpt.type() in skippedCrsTypes:
+                if bounds.contains(pt) and not crs_newpt.authid()[:4] in skippedAutorities:
                 
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_point, crs_newpt, context)
-                    
-                    # print(crs_newpt.authid(), crs_newpt.type())
                     
                     try:
                         ## Essayer de transformer le point

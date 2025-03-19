@@ -296,6 +296,12 @@ class BBox2Coord(QgsMapTool):
                 
                 epsg = crs["auth_id"]
                 crs_newpoly = QgsCoordinateReferenceSystem(epsg)
+                try:
+                    type_crs_newpoly = crs_newpoly.type()
+                    if type_crs_newpoly in skippedCrsTypes:
+                        continue
+                except:
+                    type_crs_newpoly = ""
                 bounds = crs_newpoly.bounds()
                 
                 ## Vérifier si le point est dans les limites + si ce n'est pas un crs qu'on ne veut pas lister
@@ -307,7 +313,7 @@ class BBox2Coord(QgsMapTool):
                     if bounds.intersects(poly_rec):
                         boundsCheck = True
                     
-                if boundsCheck and not crs_newpoly.authid()[:4] in skippedAutorities and not crs_newpoly.type() in skippedCrsTypes:
+                if boundsCheck and not crs_newpoly.authid()[:4] in skippedAutorities:
                 
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_poly, crs_newpoly, context)

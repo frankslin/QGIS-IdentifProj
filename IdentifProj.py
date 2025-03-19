@@ -690,14 +690,17 @@ class IdentifProj:
         for crs_id in liste_crs:
             
             crs = crs.fromSrsId(crs_id);
-            crsType = crs.type()
+            try:
+                crsType = crs.type()
+                if crsType in skippedCrsTypes:
+                    continue
+            except:
+                crsType = ""
             
             ## Gestion de la progessbar
             i+=1
-            progress.setValue(i)
+            progress.setValue(i)  
             
-            if crsType in skippedCrsTypes:
-                continue
             
             if crs.isValid():
                 bounds = crs.bounds()  # Bounding box en WGS 84
@@ -735,7 +738,7 @@ class IdentifProj:
                     crs_info = {
                         "auth_id": crs.authid(),
                         "name": crs.description(),
-                        "type": crs.type(),
+                        "type": crsType,
                         "primary region": prim,
                         "sec region": sec,
                         "bounding_box_WGS84": {
