@@ -122,12 +122,12 @@ def create_geoms(jsonCRS):
 
 def getProjTypes(fileIN):
     """
-    
+    Get all projection types (or coordinate types)
 
     Parameters
     ----------
-    fileIN : TYPE
-        DESCRIPTION.
+    fileIN : filepath
+        file path of json created by calc_BBox
 
     Returns
     -------

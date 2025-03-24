@@ -295,6 +295,11 @@ class IdentifProj:
             self.iface.removeToolBarIcon(action)
         # remove the toolbar
         del self.toolbar
+        
+    def filterByProjectionType(self):
+        
+        currentFilter = self.dockwidget.filter.currentText()
+        print(currentFilter)
 
     #--------------------------------------------------------------------------
     ### Méthode qui gère les différentes méthodes du plugin
@@ -369,6 +374,8 @@ class IdentifProj:
                 ## Gestion fonctionnalité BBox2Coord: active/désactive la création de BBox sur la map
                 self.dockwidget.createBBox.clicked.connect(self.activate_BBox)
                 self.dockwidget.desBBox.clicked.connect(self.deactivate_BBox)
+                
+                self.dockwidget.filter.currentIndexChanged.connect(self.filterByProjectionType)
     
             # connect to provide cleanup on closing of dockwidget
             self.dockwidget.closingPlugin.connect(self.onClosePlugin)
