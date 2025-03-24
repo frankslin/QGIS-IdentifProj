@@ -69,7 +69,7 @@ import json
 # Import other functions
 from .Point2Coord import Point2Coord
 from .BBox2Coord import BBox2Coord
-from .refactor_data_crs import json2shpWGS84, json2shpCRS
+from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes
 
 #import config_bbox
 
@@ -342,6 +342,10 @@ class IdentifProj:
                 json_file_path = os.path.join(self.config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
                     self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
+                          
+                Lacronym, Loperation = getProjTypes(json_file_path)
+                for operation in Loperation:
+                    self.dockwidget.filter.addItem(operation)
                     
                 if os.path.exists(json_file_path):
                     fileOUT = os.path.join(self.config_dir, "bboxWGS84.shp")

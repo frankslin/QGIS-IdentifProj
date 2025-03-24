@@ -120,7 +120,40 @@ def create_geoms(jsonCRS):
     
     return PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription
 
+def getProjTypes(fileIN):
+    """
+    
 
+    Parameters
+    ----------
+    fileIN : TYPE
+        DESCRIPTION.
+
+    Returns
+    -------
+    Lacronym : TYPE
+        DESCRIPTION.
+    Loperation : TYPE
+        DESCRIPTION.
+
+    """
+    
+    Lacronym = []
+    Loperation = []
+    
+    data = load_data_crs(fileIN)
+    
+    for jsonCRS in data:
+        projectionAcronym = jsonCRS["projectionAcronym"]
+        operationDescription = jsonCRS["operationDescription"]
+    
+        Lacronym += [projectionAcronym]
+        Loperation += [operationDescription]
+        
+    Lacronym = list(set(Lacronym))
+    Loperation = list(set(Loperation))
+    
+    return sorted(Lacronym), sorted(Loperation)
 
 def json2shpWGS84(fileIN, fileOUT):
     """
@@ -166,6 +199,8 @@ def json2shpWGS84(fileIN, fileOUT):
     for jsonCRS in data:
         PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription = create_geoms(jsonCRS)
         print(auth_id, name, projectionAcronym, operationDescription)
+        
+
 
         ftr = QgsFeature()
         ftr.setGeometry(PolygonWGS84)
@@ -190,7 +225,7 @@ def json2shpWGS84(fileIN, fileOUT):
     transform_context = QgsProject.instance().transformContext()
     error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileOUT, transform_context, save_options)
     
-    
+
     
 def json2shpCRS(fileIN, fileOUT):
     """
