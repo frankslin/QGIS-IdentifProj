@@ -296,7 +296,7 @@ class IdentifProj:
         # remove the toolbar
         del self.toolbar
         
-    def filterByProjectionType(self):
+    def filterByProjectionType(self, filterProj, outputFrame):
         """
         filter results on projection type
 
@@ -305,10 +305,11 @@ class IdentifProj:
         None.
 
         """
-        currentFilter = self.dockwidget.filter.currentText()
+        currentFilter = filterProj.currentText()   
         print("Filter : <%s>" % currentFilter)
         
-        iterator = QTreeWidgetItemIterator(self.dockwidget.outputFrame)
+        # iterator = QTreeWidgetItemIterator(self.dockwidget.outputFrame)
+        iterator = QTreeWidgetItemIterator(outputFrame)
         if not currentFilter == "":
             while iterator.value():
                 item = iterator.value()
@@ -371,11 +372,7 @@ class IdentifProj:
                 json_file_path = os.path.join(self.config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
                     self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
-                          
-                Lacronym, Loperation = getProjTypes(json_file_path)
-                for operation in Loperation:
-                    self.dockwidget.filter.addItem(operation)
-                    
+                                             
                 if os.path.exists(json_file_path):
                     fileOUT = os.path.join(self.config_dir, "bboxWGS84.shp")
                     if not os.path.exists(fileOUT):
@@ -399,7 +396,8 @@ class IdentifProj:
                 self.dockwidget.createBBox.clicked.connect(self.activate_BBox)
                 self.dockwidget.desBBox.clicked.connect(self.deactivate_BBox)
                 
-                self.dockwidget.filter.currentIndexChanged.connect(self.filterByProjectionType)
+                self.dockwidget.filter_Point2Coord.currentIndexChanged.connect(lambda: self.filterByProjectionType(self.dockwidget.filter_Point2Coord, self.dockwidget.outputFrame))
+                self.dockwidget.filter_BBox2Coord.currentIndexChanged.connect(lambda: self.filterByProjectionType(self.dockwidget.filter_BBox2Coord, self.dockwidget.outputPoly))
                 
     
             # connect to provide cleanup on closing of dockwidget

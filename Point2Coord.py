@@ -322,10 +322,10 @@ class Point2Coord(QgsMapTool):
             """ set filter to list of all projection found """
             Lacronym = sorted(list(set(Lacronym)))
             Loperation = sorted(list(set(Loperation)))
-            self.dockwidget.filter.clear()
-            self.dockwidget.filter.addItem("")
+            self.dockwidget.filter_Point2Coord.clear()
+            self.dockwidget.filter_Point2Coord.addItem("")
             for operation in Loperation:
-                self.dockwidget.filter.addItem(operation)
+                self.dockwidget.filter_Point2Coord.addItem(operation)
                 
             ## Fermer la barre de progression
             if nCandidateCrs > nMiniCandidateCrs:

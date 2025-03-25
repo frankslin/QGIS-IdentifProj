@@ -36,28 +36,17 @@ from qgis.PyQt.QtWidgets import QAction
 
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
-# from qgis.core import QgsCoordinateTransformContext
 from qgis.core import QgsCsException
-# from qgis.core import QgsCoordinateReferenceSystem
-# from qgis.core import QgsFeature
-# from qgis.core import QgsField
 from qgis.core import QgsGeometry
-# from qgis.core import QgsPoint
 from qgis.core import QgsProject
 from qgis.core import QgsPointXY
-# from qgis.core import QgsProviderRegistry
-# from qgis.core import QgsRasterLayer
 from qgis.core import QgsRectangle
-# from qgis.core import QgsReferencedPointXY
-# from qgis.core import QgsVectorLayer
-# from qgis.core import QgsVectorFileWriter
 
 from PyQt5.QtCore import QVariant
 from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 
 from qgis.gui import QgsMapTool
 from qgis.gui import QgsRubberBand
-# from qgis.gui import QgsWkbTypes
 from PyQt5.QtGui import QColor
 
 from qgis.PyQt.QtCore import Qt
@@ -234,6 +223,8 @@ class BBox2Coord(QgsMapTool):
         
         skippedCrsTypes =  self.config["skippedCrsTypes"] 
         skippedAutorities = self.config["skippedAutorities"]
+        
+        Loperation = []
         
         ## Test si l'utilisateur a bien fait deux clics gauche (les deux coins du rectangle)
         if self.start_point and self.end_point:
