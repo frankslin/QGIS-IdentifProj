@@ -33,7 +33,7 @@ from qgis._core import Qgis
 
 from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt, QVariant
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtWidgets import QAction, QTreeWidgetItemIterator
 
 from PyQt5.QtWidgets import QProgressDialog, QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 
@@ -297,9 +297,33 @@ class IdentifProj:
         del self.toolbar
         
     def filterByProjectionType(self):
-        
+        """
+        filter results on projection type
+
+        Returns
+        -------
+        None.
+
+        """
         currentFilter = self.dockwidget.filter.currentText()
-        print(currentFilter)
+        print("Filter : <%s>" % currentFilter)
+        
+        iterator = QTreeWidgetItemIterator(self.dockwidget.outputFrame)
+        if not currentFilter == "":
+            while iterator.value():
+                item = iterator.value()
+                if item.operationDescription == currentFilter:
+                    item.setHidden(False)
+                else:
+                    item.setHidden(True)
+                iterator += 1
+                
+        else: 
+            while iterator.value():
+                item = iterator.value()
+                item.setHidden(False)
+                iterator += 1
+
 
     #--------------------------------------------------------------------------
     ### Méthode qui gère les différentes méthodes du plugin
@@ -376,6 +400,7 @@ class IdentifProj:
                 self.dockwidget.desBBox.clicked.connect(self.deactivate_BBox)
                 
                 self.dockwidget.filter.currentIndexChanged.connect(self.filterByProjectionType)
+                
     
             # connect to provide cleanup on closing of dockwidget
             self.dockwidget.closingPlugin.connect(self.onClosePlugin)
@@ -874,11 +899,13 @@ class IdentifProj:
         
         if not hasattr(self, 'point_tool') or self.point_tool is None:
             ## Crée l'outil Point2Coord uniquement s'il n'existe pas
-            self.point_tool = Point2Coord(self.iface, self.dockwidget, self.data, self.config)
+            self.point_tool = Point2Coord(self.iface, self.dockwidget, self.data, self.config, self)
         
         ## Active l'outil pour récupérer les coordonnées sur la carte
         self.iface.mapCanvas().setMapTool(self.point_tool)
         print("Outil de récupération des coordonnées activé.")
+        
+        
         
     def deactivate_canvasPressEvent(self):
         """Désactive l'outil de récupération des coordonnées."""

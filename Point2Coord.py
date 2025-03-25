@@ -36,30 +36,20 @@ from qgis.PyQt.QtWidgets import QAction
 
 from PyQt5.QtWidgets import QTreeWidgetItem, QProgressDialog
 
-
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
-# from qgis.core import QgsCoordinateTransformContext
 from qgis.core import QgsCsException
-# from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsFeature
-# from qgis.core import QgsField
-# from qgis.core import QgsGeometry
 from qgis.core import QgsPoint
 from qgis.core import QgsProject
-# from qgis.core import QgsPointXY
-# from qgis.core import QgsProviderRegistry
-# from qgis.core import QgsRasterLayer
 from qgis.core import QgsRectangle
 from qgis.core import QgsReferencedPointXY
 from qgis.core import QgsVectorLayer
 from qgis.core import QgsVectorFileWriter
 
-
 from qgis.gui import QgsMapTool
 # from qgis.PyQt.QtCore import Qt
 # from qgis._core import Qgis
-
 
 import processing
 
@@ -81,7 +71,7 @@ class Point2Coord(QgsMapTool):
     intéractions sur la carte (notmment utiliser des méthodes déjà implémentées)
     """
     
-    def __init__(self, iface, dockwidget, data, config):
+    def __init__(self, iface, dockwidget, data, config, IdentifProj):
         """
         Constructeur
 
@@ -97,6 +87,7 @@ class Point2Coord(QgsMapTool):
         self.data = data
         self.config = config
         self.script_dir = config["script_dir"]
+        self.IdentifProj = IdentifProj
     
     def classif_pt(self, point):
         """
@@ -252,6 +243,9 @@ class Point2Coord(QgsMapTool):
                 progress.setValue(0)
             i = 0 
             
+            Lacronym = []
+            Loperation = []
+            
             ## bouclesur le SRC filtrés
             # for crs in crs_filtre:
             for feature in CandidateCRS:
@@ -269,6 +263,10 @@ class Point2Coord(QgsMapTool):
                 ## Récupération des attributs du SRC  
                 attrs = feature.attributes()
                 epsg = attrs[0]
+                
+                projectionAcronym = attrs[2]
+                operationDescription = attrs[3]
+                
                 # epsg = crs["auth_id"]
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
                 try:
@@ -285,6 +283,9 @@ class Point2Coord(QgsMapTool):
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_point, crs_newpt, context)
                     
+                    Lacronym += [projectionAcronym]
+                    Loperation += [operationDescription]
+                    
                     try:
                         ## Essayer de transformer le point
                         newpt = transformer.transform(pt)
@@ -299,6 +300,11 @@ class Point2Coord(QgsMapTool):
                         item.setToolTip(0, crs_name)
                         item.setToolTip(1, crs_name)
                         item.setToolTip(2, crs_name)
+                        
+                        """ add attributes to make filtering possible """
+                        item.projectionAcronym = projectionAcronym
+                        item.operationDescription = operationDescription
+                        
                         self.dockwidget.outputFrame.addTopLevelItem(item)
                 
                     except QgsCsException as e:
@@ -306,12 +312,20 @@ class Point2Coord(QgsMapTool):
                         print(f"Erreur lors de la transformation vers {crs_newpt.authid()}: {e}")
                         pass
                     
-                    
-                else: 
+                else:
                     pass
                 
                 self.dockwidget.outputFrame.setSortingEnabled(True)
                 self.dockwidget.outputFrame.sortByColumn(0, Qt.AscendingOrder)
+                
+                
+            """ set filter to list of all projection found """
+            Lacronym = sorted(list(set(Lacronym)))
+            Loperation = sorted(list(set(Loperation)))
+            self.dockwidget.filter.clear()
+            self.dockwidget.filter.addItem("")
+            for operation in Loperation:
+                self.dockwidget.filter.addItem(operation)
                 
             ## Fermer la barre de progression
             if nCandidateCrs > nMiniCandidateCrs:

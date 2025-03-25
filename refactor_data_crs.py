@@ -150,10 +150,10 @@ def getProjTypes(fileIN):
         Lacronym += [projectionAcronym]
         Loperation += [operationDescription]
         
-    Lacronym = list(set(Lacronym))
-    Loperation = list(set(Loperation))
+    Lacronym = sorted(list(set(Lacronym)))
+    Loperation = sorted(list(set(Loperation)))
     
-    return sorted(Lacronym), sorted(Loperation)
+    return Lacronym, Loperation
 
 def json2shpWGS84(fileIN, fileOUT):
     """
