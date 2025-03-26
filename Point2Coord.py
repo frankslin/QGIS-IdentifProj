@@ -30,9 +30,7 @@
  ***************************************************************************/
 """
 
-from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
-from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtCore import Qt
 
 from PyQt5.QtWidgets import QTreeWidgetItem, QProgressDialog
 
@@ -48,20 +46,13 @@ from qgis.core import QgsVectorLayer
 from qgis.core import QgsVectorFileWriter
 
 from qgis.gui import QgsMapTool
-# from qgis.PyQt.QtCore import Qt
-# from qgis._core import Qgis
 
 import processing
 
 # Initialize Qt resources from file resources.py
 from .resources import *
 
-# Import the code for the DockWidget
-from .IdentifProj_dockwidget import IdentifProjDockWidget
 import os.path
-import json
-import copy
-
 
 class Point2Coord(QgsMapTool):
     """
@@ -150,8 +141,7 @@ class Point2Coord(QgsMapTool):
         self.dockwidget.outputFrame.clear() 
         
         ## Test si la fonctionnalité est activée
-        if self.p2c_isActive == True:
-            
+        if self.p2c_isActive == True: 
             
             projectCrs = QgsProject.instance().crs()
             print(projectCrs)

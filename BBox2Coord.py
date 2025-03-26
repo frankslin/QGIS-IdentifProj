@@ -30,38 +30,28 @@
  ***************************************************************************/
 """
 
-from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
-from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction
+from qgis.PyQt.QtCore import Qt
 
+from qgis.core import QgsCsException
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
-from qgis.core import QgsCsException
 from qgis.core import QgsGeometry
-from qgis.core import QgsProject
 from qgis.core import QgsPointXY
+from qgis.core import QgsProject
 from qgis.core import QgsRectangle
+from qgis.core import QgsReferencedPointXY
 
-from PyQt5.QtCore import QVariant
-from PyQt5.QtWidgets import QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
+from PyQt5.QtWidgets import QTreeWidgetItem
 
 from qgis.gui import QgsMapTool
 from qgis.gui import QgsRubberBand
 from PyQt5.QtGui import QColor
 
-from qgis.PyQt.QtCore import Qt
 from qgis._core import Qgis
 from PyQt5.QtWidgets import QProgressDialog
 
 # Initialize Qt resources from file resources.py
 from .resources import *
-
-# Import the code for the DockWidget
-from .IdentifProj_dockwidget import IdentifProjDockWidget
-import os.path
-import json
-import numpy as np
-
 
 class BBox2Coord(QgsMapTool):
     """
@@ -224,6 +214,8 @@ class BBox2Coord(QgsMapTool):
         skippedCrsTypes =  self.config["skippedCrsTypes"] 
         skippedAutorities = self.config["skippedAutorities"]
         
+        crs4326 = QgsCoordinateReferenceSystem("EPSG:4326")
+        
         Loperation = []
         
         ## Test si l'utilisateur a bien fait deux clics gauche (les deux coins du rectangle)
@@ -235,12 +227,26 @@ class BBox2Coord(QgsMapTool):
             
             ## Créer un rectangle final basé sur les deux points
             self.update_rubber_band(self.start_point, self.end_point)
-            rect = QgsRectangle(self.start_point, self.end_point)
+            
             # txt = f"BBox coordinates (in WGS84): {rect}"#".toString()}"
             
-            txt = "Bbox (WGS84) : \u03BB = %.5f° \u03C6 = %.5f° to \u03BB = %.5f° \u03C6 = %.5f°" % (self.start_point.x(), self.start_point.y(), self.end_point.x(), self.end_point.y())
+            projectCrs = QgsProject.instance().crs()
+            print(projectCrs)
+            
+            trf = QgsCoordinateTransform(projectCrs, crs4326, QgsProject.instance())
+            trf.setBallparkTransformsAreAppropriate(True)
+            
+            startPoint4326 = trf.transform(self.start_point)
+            startPoint = QgsReferencedPointXY(startPoint4326, crs4326)
+            
+            endPoint4326 = trf.transform(self.end_point)
+            endPoint = QgsReferencedPointXY(endPoint4326, crs4326)
+            
+            txt = "Bbox (WGS84) : \u03BB = %.5f° \u03C6 = %.5f° to \u03BB = %.5f° \u03C6 = %.5f°" % (startPoint.x(), startPoint.y(), endPoint.x(), endPoint.y())
             
             self.dockwidget.polywgs84.setPlainText(txt)
+            
+            rect = QgsRectangle(startPoint, endPoint)
             
             ## Convertir le rectangle en un polygone + créer un QgsRectangle 
             polygon_points = [
