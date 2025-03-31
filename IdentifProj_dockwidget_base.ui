@@ -232,8 +232,22 @@ p, li { white-space: pre-wrap; }
        </attribute>
        <layout class="QGridLayout" name="gridLayout_7">
         <item row="0" column="0">
-         <layout class="QGridLayout" name="gridLayout_bbox2coord" rowstretch="0,0,0,0,0,0,0" columnstretch="0" rowminimumheight="0,0,0,0,0,0,0" columnminimumwidth="0">
-          <item row="5" column="0">
+         <layout class="QGridLayout" name="gridLayout_bbox2coord" rowstretch="0,0,0,0,0,0" columnstretch="0">
+          <item row="2" column="0">
+           <widget class="QPushButton" name="desBBox">
+            <property name="text">
+             <string>Disable BBox Tool</string>
+            </property>
+           </widget>
+          </item>
+          <item row="1" column="0">
+           <widget class="QPushButton" name="createBBox">
+            <property name="text">
+             <string>Activate BBox Tool</string>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="0">
            <widget class="QTreeWidget" name="outputPoly">
             <property name="toolTipDuration">
              <number>5</number>
@@ -259,17 +273,27 @@ p, li { white-space: pre-wrap; }
             </column>
            </widget>
           </item>
-          <item row="2" column="0">
-           <widget class="QPushButton" name="desBBox">
-            <property name="text">
-             <string>Disable BBox Tool</string>
-            </property>
-           </widget>
+          <item row="5" column="0">
+           <layout class="QHBoxLayout" name="horizontalLayout">
+            <item>
+             <widget class="QLabel" name="label_filter_BBox2Coord">
+              <property name="text">
+               <string>Filter by</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="filter_BBox2Coord"/>
+            </item>
+           </layout>
           </item>
-          <item row="1" column="0">
-           <widget class="QPushButton" name="createBBox">
-            <property name="text">
-             <string>Activate BBox Tool</string>
+          <item row="3" column="0">
+           <widget class="QTextEdit" name="polywgs84">
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>50</height>
+             </size>
             </property>
            </widget>
           </item>
@@ -296,40 +320,6 @@ p, li { white-space: pre-wrap; }
              <set>Qt::LinksAccessibleByKeyboard|Qt::LinksAccessibleByMouse</set>
             </property>
            </widget>
-          </item>
-          <item row="3" column="0">
-           <widget class="QCheckBox" name="strictInclusion">
-            <property name="text">
-             <string>CRS bounds stricly include bbox</string>
-            </property>
-            <property name="checked">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
-          <item row="4" column="0">
-           <widget class="QTextEdit" name="polywgs84">
-            <property name="maximumSize">
-             <size>
-              <width>16777215</width>
-              <height>50</height>
-             </size>
-            </property>
-           </widget>
-          </item>
-          <item row="6" column="0">
-           <layout class="QHBoxLayout" name="horizontalLayout">
-            <item>
-             <widget class="QLabel" name="label_filter_BBox2Coord">
-              <property name="text">
-               <string>Filter by</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QComboBox" name="filter_BBox2Coord"/>
-            </item>
-           </layout>
           </item>
          </layout>
         </item>

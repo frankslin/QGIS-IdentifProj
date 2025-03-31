@@ -6,7 +6,7 @@
 name=IdentifProj
 qgisMinimumVersion=3.0
 description=IdentifProj
-version=0.3
+version=0.4
 author=Leonie Leroux & Jacques Beilin - ENSG-Geomatique
 email=leonie.leroux@ensg.eu, jacques.beilin@ensg.eu
 
@@ -15,6 +15,11 @@ about=This QGIS plugin is an easy way to guess which map projection has been use
 tracker=https://gitlab.com/leo.lrx/IdentifProj/-/issues
 repository=https://gitlab.com/leo.lrx/IdentifProj
 # End of mandatory metadata
+
+changelog=0.4 Refactor BBox2Coord for performance, filter projection types in Point2Coord and BBox2Coord
+   0.3 Bug correction
+   0.2 Bug correction
+   0.1 Initial release
 
 # Recommended items:
 

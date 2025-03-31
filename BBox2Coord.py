@@ -343,11 +343,7 @@ class BBox2Coord(QgsMapTool):
                 
                 ## Vérifier si le point est dans les limites + si ce n'est pas un crs qu'on ne veut pas lister
                 boundsCheck = False
-                if self.dockwidget.strictInclusion.isChecked():
-                    if bounds.contains(rect4326):
-                        boundsCheck = True
-                else:
-                    if bounds.intersects(rect4326):
+                if bounds.contains(rect4326):
                         boundsCheck = True
                     
                 if boundsCheck and not crs_newpoly.authid()[:4] in skippedAutorities:
