@@ -35,11 +35,15 @@ from qgis.PyQt.QtCore import Qt
 from qgis.core import QgsCsException
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
+from qgis.core import QgsFeature
 from qgis.core import QgsGeometry
+from qgis.core import QgsPoint
 from qgis.core import QgsPointXY
 from qgis.core import QgsProject
 from qgis.core import QgsRectangle
 from qgis.core import QgsReferencedPointXY
+from qgis.core import QgsVectorFileWriter
+from qgis.core import QgsVectorLayer
 
 from PyQt5.QtWidgets import QTreeWidgetItem
 
@@ -50,8 +54,12 @@ from PyQt5.QtGui import QColor
 from qgis._core import Qgis
 from PyQt5.QtWidgets import QProgressDialog
 
+import processing
+
 # Initialize Qt resources from file resources.py
 from .resources import *
+
+import os
 
 class BBox2Coord(QgsMapTool):
     """
@@ -82,6 +90,7 @@ class BBox2Coord(QgsMapTool):
         self.is_drawing = False  # État pour savoir si on dessine
         self.dockwidget = dockwidget
         self.config = config
+        self.script_dir = config["script_dir"]
         self.data = data
         
     ### Méthodes intermédiaire
@@ -236,61 +245,79 @@ class BBox2Coord(QgsMapTool):
             trf = QgsCoordinateTransform(projectCrs, crs4326, QgsProject.instance())
             trf.setBallparkTransformsAreAppropriate(True)
             
-            startPoint4326 = trf.transform(self.start_point)
-            startPoint = QgsReferencedPointXY(startPoint4326, crs4326)
+            rectProjectCRS = QgsRectangle(self.start_point, self.end_point)
+            rect4326 = trf.transformBoundingBox(rectProjectCRS, handle180Crossover=True)
             
-            endPoint4326 = trf.transform(self.end_point)
-            endPoint = QgsReferencedPointXY(endPoint4326, crs4326)
-            
-            txt = "Bbox (WGS84) : \u03BB = %.5f° \u03C6 = %.5f° to \u03BB = %.5f° \u03C6 = %.5f°" % (startPoint.x(), startPoint.y(), endPoint.x(), endPoint.y())
-            
+            txt = "Bbox (WGS84) : \u03BB = %.5f° \u03C6 = %.5f° to \u03BB = %.5f° \u03C6 = %.5f°" % (rect4326.xMinimum(), rect4326.yMinimum(), rect4326.xMaximum(), rect4326.yMaximum())
             self.dockwidget.polywgs84.setPlainText(txt)
             
-            rect = QgsRectangle(startPoint, endPoint)
+            """ Recuperation des CRS intersectes > shapefile intersect.shp """
             
-            ## Convertir le rectangle en un polygone + créer un QgsRectangle 
-            polygon_points = [
-                QgsPointXY(rect.xMinimum(), rect.yMinimum()),  # Bas gauche
-                QgsPointXY(rect.xMinimum(), rect.yMaximum()),  # Haut gauche
-                QgsPointXY(rect.xMaximum(), rect.yMaximum()),  # Haut droit
-                QgsPointXY(rect.xMaximum(), rect.yMinimum()),  # Bas droit
-                QgsPointXY(rect.xMinimum(), rect.yMinimum())   # Bas gauche pour fermer le polygone
-            ]
+            crs = "epsg:4326"
+            lyr = QgsVectorLayer('Polygon?crs=' + crs, 'points', "memory")
+            lyr.startEditing()
+            prv = lyr.dataProvider()
             
-            poly_rec = QgsRectangle(QgsPointXY(rect.xMinimum(), rect.yMaximum()), QgsPointXY(rect.xMaximum(), rect.yMinimum()))
+            ftr = QgsFeature()
+            geom4326 = QgsGeometry.fromRect(rect4326)
+            ftr.setGeometry(geom4326)
+            prv.addFeatures([ftr])
+    
+            commited = lyr.commitChanges()
+            if commited:
+                print("tmp point layer created in memory")
+            else:
+                print(f'{lyr.commitErrors()}')
+                
+            try:
+                if not os.path.exists(os.path.join(self.script_dir, "tmp")):
+                    os.mkdir(os.path.join(self.script_dir, "tmp"))
+            except:
+                print('Unable to create tmp dir')
+                
+            # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
+            fileTMP = os.path.join(self.script_dir, "tmp", "point.shp")
+            save_options = QgsVectorFileWriter.SaveVectorOptions()
+            save_options.driverName = "ESRI Shapefile"
+            save_options.fileEncoding = "UTF-8"
+            transform_context = QgsProject.instance().transformContext()
+            QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
+
+            bboxWGS84 = os.path.join(os.path.join(self.script_dir, "config"), "bboxWGS84.shp")
+            self.lyr_bboxWGS84 = QgsVectorLayer(bboxWGS84, 'bboxWGS84', "ogr")
+            QgsProject.instance().addMapLayer(self.lyr_bboxWGS84, addToLegend=False)
             
-            ## Calculer les milieux des côtés du rectangle: le polygone final n'est pas forcément un rectangle en fonction de la projection
-            midpoints = [
-                QgsPointXY((rect.xMinimum() + rect.xMaximum()) / 2, rect.yMinimum()),  # Milieu du bas
-                QgsPointXY((rect.xMinimum() + rect.xMaximum()) / 2, rect.yMaximum()),  # Milieu du haut
-                QgsPointXY(rect.xMinimum(), (rect.yMinimum() + rect.yMaximum()) / 2),  # Milieu de gauche
-                QgsPointXY(rect.xMaximum(), (rect.yMinimum() + rect.yMaximum()) / 2),  # Milieu de droite
-            ]
-            
-            ## Ajouter les points médians au polygone (au bon endroit)
-            polygon_points.insert(1, midpoints[2])  # Milieu de gauche après le bas gauche
-            polygon_points.insert(3, midpoints[3])  # Milieu de droite après le bas droit
-            polygon_points.insert(4, midpoints[1])  # Milieu du haut après le haut gauche
-            polygon_points.insert(5, midpoints[0])  # Milieu du bas après le haut droit
-            
-            ## Création et géoréférencement du polygon + détermination de la zone de recherche
-            poly_user = QgsGeometry.fromPolygonXY([polygon_points])
-            prim, sec = self.check_polygon_regions(poly_user)
             crs_poly = QgsCoordinateReferenceSystem("EPSG:4326")
             
-            ## On récupère le json de configuration sous la forme d'un dictionnaire + filtrage en fonction de la zone
-            data = self.data
-            crs_filtre = [item for item in data if set(sec) & set(item.get("sec region", []))]
+            parameters = {'INPUT':bboxWGS84,
+                          'PREDICATE':[0,1],
+                          'INTERSECT':fileTMP,
+                          'METHOD':0}
+            print("native:selectbylocation", parameters)
+            ret = processing.run("native:selectbylocation", parameters)
+            print(ret)
+            
+            pathLayerIntersec = os.path.join(self.script_dir, "tmp", "intersec.shp")
+            parameters = { 'INPUT' : bboxWGS84, 'OUTPUT' : pathLayerIntersec}
+            print('native:saveselectedfeatures', parameters)
+            ret = processing.run('native:saveselectedfeatures', parameters) 
+            print(ret)   
+            
+            lyr_intersect = QgsVectorLayer(pathLayerIntersec, 'Candidate CRS', "ogr")
+            CandidateCRS = lyr_intersect.getFeatures()
+
+            nCandidateCrs = lyr_intersect.featureCount()
+            print("#Candidate Crs : ", nCandidateCrs)
             
             ## Créer et configurer la barre de progression
-            progress = QProgressDialog("Calcul en cours...", "Annuler", 0, len(crs_filtre), self.iface.mainWindow())
+            progress = QProgressDialog("Calcul en cours...", "Annuler", 0, nCandidateCrs, self.iface.mainWindow())
             progress.setWindowModality(Qt.WindowModal)
             progress.setMinimumDuration(0)
             progress.setValue(0)
             i = 0
             
             ## on boucle sur la liste des crs filtrée
-            for crs in crs_filtre:
+            for feature in CandidateCRS:
                 
                 ## Vérifier si l'utilisateur a annulé l'opération
                 if progress.wasCanceled():
@@ -299,7 +326,12 @@ class BBox2Coord(QgsMapTool):
                 i+=1
                 progress.setValue(i)
                 
-                epsg = crs["auth_id"]
+                ## Récupération des attributs du SRC  
+                attrs = feature.attributes()
+                epsg = attrs[0]
+                
+                operationDescription = attrs[3]
+                
                 crs_newpoly = QgsCoordinateReferenceSystem(epsg)
                 try:
                     type_crs_newpoly = crs_newpoly.type()
@@ -312,10 +344,10 @@ class BBox2Coord(QgsMapTool):
                 ## Vérifier si le point est dans les limites + si ce n'est pas un crs qu'on ne veut pas lister
                 boundsCheck = False
                 if self.dockwidget.strictInclusion.isChecked():
-                    if bounds.contains(poly_rec):
+                    if bounds.contains(rect4326):
                         boundsCheck = True
                 else:
-                    if bounds.intersects(poly_rec):
+                    if bounds.intersects(rect4326):
                         boundsCheck = True
                     
                 if boundsCheck and not crs_newpoly.authid()[:4] in skippedAutorities:
@@ -323,12 +355,15 @@ class BBox2Coord(QgsMapTool):
                     context = QgsProject.instance().transformContext()
                     transformer = QgsCoordinateTransform(crs_poly, crs_newpoly, context)
                     
+                    Loperation += [operationDescription]
+                    
                     new_poly_pt = []
-                    for pt in polygon_points:
+                    
+                    for pt in geom4326.vertices():
                     
                         try:
                             ## Essayer de transformer le point
-                            new_pt = transformer.transform(pt)
+                            new_pt = transformer.transform(pt.x(), pt.y())
                             new_poly_pt.append(new_pt)
                     
                         except QgsCsException as e:
@@ -344,11 +379,26 @@ class BBox2Coord(QgsMapTool):
                     item = QTreeWidgetItem([crs_display, crs_name])
                     item.setToolTip(0, poly_display)
                     item.setToolTip(1, poly_display)
+                    
+                    """ add attributes to make filtering possible """
+                    item.operationDescription = operationDescription
+                    
+                    # """ add attributes to make filtering possible """
+                    # item.projectionAcronym = projectionAcronym
+                    # item.operationDescription = operationDescription
+                    
                     self.dockwidget.outputPoly.addTopLevelItem(item)
                     
                     
                 else: 
                     pass
+                
+            """ set filter to list of all projection found """
+            Loperation = sorted(list(set(Loperation)))
+            self.dockwidget.filter_BBox2Coord.clear()
+            self.dockwidget.filter_BBox2Coord.addItem("")
+            for operation in Loperation:
+                self.dockwidget.filter_BBox2Coord.addItem(operation)
                 
             ## Fermer la barre de progression
             progress.close()

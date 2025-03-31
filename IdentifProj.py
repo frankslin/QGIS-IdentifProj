@@ -937,22 +937,3 @@ class IdentifProj:
             ## Désactive l'outil en réinitialisant le map tool
             self.iface.mapCanvas().unsetMapTool(self.bbox_tool)
             print("Outil de récupération bbox désactivé.")
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
