@@ -568,14 +568,22 @@ class IdentifProj:
             "Projection(s) for (E=%.0fm, N=%.0fm)" % (x,y),          
             "memory"               
         )
+        
+        try:
+            fAuthid = QgsField("epsg",  type=QMetaType.QString, len=254)
+            fdescription = QgsField("description",  type=QMetaType.QString, len=254)
+            fX = QgsField("X", type=QMetaType.Double)
+            fY = QgsField("Y", type=QMetaType.Double)
+            fOperation = QgsField("operation", type=QMetaType.QString, len=254)
+        except:
+            fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
+            fdescription = QgsField("description",  type=QVariant.String, len=254)
+            fX = QgsField("X", type=QVariant.Double)
+            fY = QgsField("Y", type=QVariant.Double)  
+            fOperation = QgsField("operation", type=QVariant.String, len=254)
 
         ## Ajouter des champs (attributs) à la couche - ces champs décrivent le point affiché (notamment sa projection)
-        point_layer.dataProvider().addAttributes([
-            QgsField("epsg", QVariant.String),
-            QgsField("description", QVariant.String),
-            QgsField("X", QVariant.Double),
-            QgsField("Y", QVariant.Double)
-        ])
+        point_layer.dataProvider().addAttributes([fAuthid, fdescription, fX, fY, fOperation])
         point_layer.updateFields()
 
         ## Récupérer le fournisseur de données de la couche
@@ -605,6 +613,10 @@ class IdentifProj:
                 crs_point = point.crs()
                 epsg = crs_point.authid()
                 description = crs_point.description()
+                try:
+                    operationDescription = crs_point.operation().description()
+                except:
+                    operationDescription = ""
                 
                 context = QgsProject.instance().transformContext()
                 transformer = QgsCoordinateTransform(crs_point, crs_WGS, context)
@@ -616,7 +628,7 @@ class IdentifProj:
             
             feature = QgsFeature()
             feature.setGeometry(QgsGeometry.fromPointXY(pt))
-            feature.setAttributes([epsg, description, x, y])
+            feature.setAttributes([epsg, description, x, y, operationDescription])
             features.append(feature)
 
         ## Ajouter les entités à la couche
