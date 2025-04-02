@@ -16,7 +16,7 @@ tracker=https://gitlab.com/leo.lrx/IdentifProj/-/issues
 repository=https://gitlab.com/leo.lrx/IdentifProj
 # End of mandatory metadata
 
-changelog=0.4 Refactor BBox2Coord for performance, filter projection types in Point2Coord and BBox2Coord
+changelog=0.4 Refactor BBox2Coord for performance, filter projection types in Point2Coord and BBox2Coord, legend based on projection type for Coord2Point
    0.3 Bug correction
    0.2 Bug correction
    0.1 Initial release
