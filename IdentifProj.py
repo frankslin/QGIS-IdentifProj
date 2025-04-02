@@ -31,14 +31,25 @@
 """
 from qgis._core import Qgis
 
-from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt, QVariant
+from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
 from qgis.PyQt.QtGui import QIcon
 from qgis.PyQt.QtWidgets import QAction, QTreeWidgetItemIterator
 
+try:
+    from PyQt5.QtCore import QVariant
+except:
+    pass
+    
+try:
+    from PyQt5.QtCore import QMetaType
+except:
+    pass
+
 from PyQt5.QtWidgets import QProgressDialog, QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 
-from qgis.core import QgsApplication
+# from qgis.core import QgsApplication
 from qgis.core import QgsPointXY
+from qgis.core import QgsCategorizedSymbolRenderer
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
 from qgis.core import QgsCoordinateTransformContext
@@ -46,12 +57,14 @@ from qgis.core import QgsCsException
 from qgis.core import QgsFeature
 from qgis.core import QgsField
 from qgis.core import QgsGeometry
+from qgis.core import QgsMarkerSymbol
 from qgis.core import QgsPathResolver
 from qgis.core import QgsPoint
 from qgis.core import QgsProject
-from qgis.core import QgsProviderRegistry
+# from qgis.core import QgsProviderRegistry
 from qgis.core import QgsRasterLayer
 from qgis.core import QgsRectangle
+from qgis.core import QgsRendererCategory
 from qgis.core import QgsReferencedPointXY
 from qgis.core import QgsVectorLayer
 from qgis.core import QgsVectorFileWriter
@@ -562,12 +575,18 @@ class IdentifProj:
         points: liste de QgsReferencedPointXY ; liste des points à afficher
         """
         
+        colors = ["#000000","#FF0000","#800000","#FFFF00","#808000","#00FF00","#008000","#00FFFF","#008080","#0000FF","#000080","#FF00FF","#800080","#C0C0C0","#808080"]
+        figures = ["circle", "square", "diamond", "pentagon", "hexagon", "triangle", "star_diamond", "asterisk_fill", "octagon", "trapazoid", "parallelogram_left", "parallelogram_right"]
+        
         ## Créer une couche vectorielle en WGS84 (pour correspondre au fond de carte/map)
         point_layer = QgsVectorLayer(
             "Point?crs=EPSG:4326",  
             "Projection(s) for (E=%.0fm, N=%.0fm)" % (x,y),          
             "memory"               
         )
+        
+        Loperation = []
+        
         
         try:
             fAuthid = QgsField("epsg",  type=QMetaType.QString, len=254)
@@ -617,13 +636,15 @@ class IdentifProj:
                     operationDescription = crs_point.operation().description()
                 except:
                     operationDescription = ""
+                    
+                Loperation += [operationDescription]
                 
                 context = QgsProject.instance().transformContext()
                 transformer = QgsCoordinateTransform(crs_point, crs_WGS, context)
                 pt = transformer.transform(point)
                 
             except QgsCsException as e:
-                print(f"Erreur de transformation pour")
+                print("Erreur de transformation pour %s " % str(e))
                 continue
             
             feature = QgsFeature()
@@ -633,6 +654,21 @@ class IdentifProj:
 
         ## Ajouter les entités à la couche
         data_provider.addFeatures(features)
+        
+        Loperation = sorted(list(set(Loperation)))
+        markers = []
+        Noperation = len(Loperation)
+        
+        for i in range(Noperation):
+            ncolor = i % len(colors)
+            nfigure = i // len(colors)
+            
+            symbol = QgsMarkerSymbol.createSimple({'color': colors[ncolor], 'size': 2, 'outline_color': 'black', 'name' : figures[nfigure]})
+            markers += [QgsRendererCategory(Loperation[i], symbol, Loperation[i], True)]
+            
+        renderer = QgsCategorizedSymbolRenderer("operation", markers)
+        point_layer.setRenderer(renderer)
+        point_layer.triggerRepaint()
 
         ## Mettre à jour la couche pour afficher les points
         point_layer.updateExtents()
