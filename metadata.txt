@@ -5,7 +5,7 @@
 [general]
 name=IdentifProj
 qgisMinimumVersion=3.0
-description=IdentifProj
+description=This QGIS plugin is an easy way to guess which map projection has been used for a location.
 version=0.4
 author=Leonie Leroux & Jacques Beilin - ENSG-Geomatique
 email=leonie.leroux@ensg.eu, jacques.beilin@ensg.eu
@@ -28,7 +28,7 @@ hasProcessingProvider=no
 # changelog=
 
 # Tags are comma separated with spaces allowed
-tags=geodesy,CRS,projection
+tags=geodesy,CRS,projection,coordinates,longitude,latitude,easting,northing
 
 homepage=https://gitlab.com/leo.lrx/IdentifProj
 category=Plugins
