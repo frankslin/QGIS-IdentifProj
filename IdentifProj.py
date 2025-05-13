@@ -310,7 +310,7 @@ class IdentifProj:
         # remove the toolbar
         del self.toolbar
         
-    def filterCrsList(self, filterProj, outputFrame, filterCountry=None):
+    def filterCrsList(self, filterProj, filterCountry, outputFrame):
         """
         filter results on projection type and/or area name
 
@@ -441,11 +441,11 @@ class IdentifProj:
                 self.dockwidget.createBBox.clicked.connect(self.activate_BBox)
                 self.dockwidget.desBBox.clicked.connect(self.deactivate_BBox)
                 
-                self.dockwidget.filter_Point2Coord.currentIndexChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_Point2Coord, self.dockwidget.outputFrame, self.dockwidget.filter_Point2Coord_bycountry))
-                self.dockwidget.filter_BBox2Coord.currentIndexChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_BBox2Coord, self.dockwidget.outputPoly, self.dockwidget.filter_BBox2Coord_bycountry))
+                self.dockwidget.filter_Point2Coord_byProjType.currentIndexChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_Point2Coord_byProjType, self.dockwidget.filter_Point2Coord_byCountry, self.dockwidget.outputFrame))
+                self.dockwidget.filter_BBox2Coord_byProjType.currentIndexChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_BBox2Coord_byProjType, self.dockwidget.filter_BBox2Coord_byCountry, self.dockwidget.outputPoly))
                 
-                self.dockwidget.filter_Point2Coord_bycountry.textChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_Point2Coord, self.dockwidget.outputFrame, self.dockwidget.filter_Point2Coord_bycountry))
-                self.dockwidget.filter_BBox2Coord_bycountry.textChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_BBox2Coord, self.dockwidget.outputPoly, self.dockwidget.filter_BBox2Coord_bycountry))
+                self.dockwidget.filter_Point2Coord_byCountry.textChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_Point2Coord_byProjType, self.dockwidget.filter_Point2Coord_byCountry, self.dockwidget.outputFrame))
+                self.dockwidget.filter_BBox2Coord_byCountry.textChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_BBox2Coord_byProjType, self.dockwidget.filter_BBox2Coord_byCountry, self.dockwidget.outputPoly))
 
     
             # connect to provide cleanup on closing of dockwidget

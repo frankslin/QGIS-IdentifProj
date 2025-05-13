@@ -211,14 +211,14 @@ p, li { white-space: pre-wrap; }
           <item row="5" column="0">
            <layout class="QHBoxLayout" name="horizontalLayout_3">
             <item>
-             <widget class="QLabel" name="label_filter_Point2Coord">
+             <widget class="QLabel" name="label_filter_Point2Coord_byProjType">
               <property name="text">
                <string>Filter by proj type</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QComboBox" name="filter_Point2Coord"/>
+             <widget class="QComboBox" name="filter_Point2Coord_byProjType"/>
             </item>
            </layout>
           </item>
@@ -227,14 +227,14 @@ p, li { white-space: pre-wrap; }
         <item row="1" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_2">
           <item>
-           <widget class="QLabel" name="label_filter_Point2Coord_bycountry">
+           <widget class="QLabel" name="label_filter_Point2Coord_byCountry">
             <property name="text">
              <string>Filter by country/area </string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="filter_Point2Coord_bycountry"/>
+           <widget class="QLineEdit" name="filter_Point2Coord_byCountry"/>
           </item>
          </layout>
         </item>
@@ -290,14 +290,14 @@ p, li { white-space: pre-wrap; }
           <item row="5" column="0">
            <layout class="QHBoxLayout" name="horizontalLayout">
             <item>
-             <widget class="QLabel" name="label_filter_BBox2Coord">
+             <widget class="QLabel" name="label_filter_BBox2Coord_byProjType">
               <property name="text">
                <string>Filter by proj type</string>
               </property>
              </widget>
             </item>
             <item>
-             <widget class="QComboBox" name="filter_BBox2Coord"/>
+             <widget class="QComboBox" name="filter_BBox2Coord_byProjType"/>
             </item>
            </layout>
           </item>
@@ -340,14 +340,14 @@ p, li { white-space: pre-wrap; }
         <item row="1" column="0">
          <layout class="QHBoxLayout" name="horizontalLayout_6">
           <item>
-           <widget class="QLabel" name="label_filter_BBox2Coord_bycountry">
+           <widget class="QLabel" name="label_filter_BBox2Coord_byCountry">
             <property name="text">
              <string>Filter by country/area </string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="filter_BBox2Coord_bycountry"/>
+           <widget class="QLineEdit" name="filter_BBox2Coord_byCountry"/>
           </item>
          </layout>
         </item>
