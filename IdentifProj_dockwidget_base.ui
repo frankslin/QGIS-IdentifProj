@@ -213,7 +213,7 @@ p, li { white-space: pre-wrap; }
             <item>
              <widget class="QLabel" name="label_filter_Point2Coord">
               <property name="text">
-               <string>Filter by</string>
+               <string>Filter by proj type</string>
               </property>
              </widget>
             </item>
@@ -221,6 +221,20 @@ p, li { white-space: pre-wrap; }
              <widget class="QComboBox" name="filter_Point2Coord"/>
             </item>
            </layout>
+          </item>
+         </layout>
+        </item>
+        <item row="1" column="0">
+         <layout class="QHBoxLayout" name="horizontalLayout_2">
+          <item>
+           <widget class="QLabel" name="label_filter_Point2Coord_bycountry">
+            <property name="text">
+             <string>Filter by country/area </string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="filter_Point2Coord_bycountry"/>
           </item>
          </layout>
         </item>
@@ -278,7 +292,7 @@ p, li { white-space: pre-wrap; }
             <item>
              <widget class="QLabel" name="label_filter_BBox2Coord">
               <property name="text">
-               <string>Filter by</string>
+               <string>Filter by proj type</string>
               </property>
              </widget>
             </item>
@@ -320,6 +334,20 @@ p, li { white-space: pre-wrap; }
              <set>Qt::LinksAccessibleByKeyboard|Qt::LinksAccessibleByMouse</set>
             </property>
            </widget>
+          </item>
+         </layout>
+        </item>
+        <item row="1" column="0">
+         <layout class="QHBoxLayout" name="horizontalLayout_6">
+          <item>
+           <widget class="QLabel" name="label_filter_BBox2Coord_bycountry">
+            <property name="text">
+             <string>Filter by country/area </string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="filter_BBox2Coord_bycountry"/>
           </item>
          </layout>
         </item>

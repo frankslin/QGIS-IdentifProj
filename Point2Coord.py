@@ -257,6 +257,7 @@ class Point2Coord(QgsMapTool):
                 
                 projectionAcronym = attrs[feature.fieldNameIndex("acronym")]
                 operationDescription = attrs[feature.fieldNameIndex("operation")]
+                areas = attrs[feature.fieldNameIndex("areas")]
                 
                 # epsg = crs["auth_id"]
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
@@ -295,6 +296,7 @@ class Point2Coord(QgsMapTool):
                         """ add attributes to make filtering possible """
                         item.projectionAcronym = projectionAcronym
                         item.operationDescription = operationDescription
+                        item.areas = areas
                         
                         self.dockwidget.outputFrame.addTopLevelItem(item)
                 

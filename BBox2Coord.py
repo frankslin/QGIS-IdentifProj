@@ -331,6 +331,7 @@ class BBox2Coord(QgsMapTool):
                 
                 epsg = attrs[feature.fieldNameIndex("auth_id")]
                 operationDescription = attrs[feature.fieldNameIndex("operation")]
+                areas = attrs[feature.fieldNameIndex("areas")]
                 
                 crs_newpoly = QgsCoordinateReferenceSystem(epsg)
                 try:
@@ -378,6 +379,7 @@ class BBox2Coord(QgsMapTool):
                     
                     """ add attributes to make filtering possible """
                     item.operationDescription = operationDescription
+                    item.areas = areas
                     
                     # """ add attributes to make filtering possible """
                     # item.projectionAcronym = projectionAcronym

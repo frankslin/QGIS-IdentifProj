@@ -78,6 +78,7 @@ from .resources import *
 from .IdentifProj_dockwidget import IdentifProjDockWidget
 import os.path
 import json
+import re
 
 # Import other functions
 from .Point2Coord import Point2Coord
@@ -309,34 +310,65 @@ class IdentifProj:
         # remove the toolbar
         del self.toolbar
         
-    def filterByProjectionType(self, filterProj, outputFrame):
+    def filterCrsList(self, filterProj, outputFrame, filterCountry=None):
         """
-        filter results on projection type
+        filter results on projection type and/or area name
+
+        Parameters
+        ----------
+        filterProj : TYPE
+            DESCRIPTION.
+        outputFrame : TYPE
+            DESCRIPTION.
+        filterCountry : TYPE, optional
+            DESCRIPTION. The default is None.
 
         Returns
         -------
         None.
 
         """
-        currentFilter = filterProj.currentText()   
-        print("Filter : <%s>" % currentFilter)
         
-        # iterator = QTreeWidgetItemIterator(self.dockwidget.outputFrame)
+        verbose = True
+
+        currentProjTypeFilter = filterProj.currentText()   
+        currentAreaFilter = filterCountry.text().strip()
+        if verbose:
+            print("Projection type filter : <%s>" % currentProjTypeFilter)
+            print("Area filter : <%s>" % currentAreaFilter)
+
         iterator = QTreeWidgetItemIterator(outputFrame)
-        if not currentFilter == "":
-            while iterator.value():
-                item = iterator.value()
-                if item.operationDescription == currentFilter:
-                    item.setHidden(False)
-                else:
-                    item.setHidden(True)
-                iterator += 1
+        
+        while iterator.value():
+            item = iterator.value()
+            hidden = False
+            
+            if not currentProjTypeFilter == "":
+                if not item.operationDescription == currentProjTypeFilter:
+                    hidden = True
                 
-        else: 
-            while iterator.value():
-                item = iterator.value()
-                item.setHidden(False)
-                iterator += 1
+            if not currentAreaFilter == "":
+                if not re.search(currentAreaFilter, item.areas, re.IGNORECASE):
+                    hidden = True
+                    
+            item.setHidden(hidden)
+                    
+            iterator += 1
+        
+        # if not currentProjTypeFilter == "":
+        #     while iterator.value():
+        #         item = iterator.value()
+        #         if item.operationDescription == currentProjTypeFilter:
+        #             item.setHidden(False)
+        #         else:
+        #             item.setHidden(True)
+        #         iterator += 1
+                
+        # else: 
+        #     while iterator.value():
+        #         item = iterator.value()
+        #         item.setHidden(False)
+        #         iterator += 1
 
 
     #--------------------------------------------------------------------------
@@ -409,9 +441,12 @@ class IdentifProj:
                 self.dockwidget.createBBox.clicked.connect(self.activate_BBox)
                 self.dockwidget.desBBox.clicked.connect(self.deactivate_BBox)
                 
-                self.dockwidget.filter_Point2Coord.currentIndexChanged.connect(lambda: self.filterByProjectionType(self.dockwidget.filter_Point2Coord, self.dockwidget.outputFrame))
-                self.dockwidget.filter_BBox2Coord.currentIndexChanged.connect(lambda: self.filterByProjectionType(self.dockwidget.filter_BBox2Coord, self.dockwidget.outputPoly))
+                self.dockwidget.filter_Point2Coord.currentIndexChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_Point2Coord, self.dockwidget.outputFrame, self.dockwidget.filter_Point2Coord_bycountry))
+                self.dockwidget.filter_BBox2Coord.currentIndexChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_BBox2Coord, self.dockwidget.outputPoly, self.dockwidget.filter_BBox2Coord_bycountry))
                 
+                self.dockwidget.filter_Point2Coord_bycountry.textChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_Point2Coord, self.dockwidget.outputFrame, self.dockwidget.filter_Point2Coord_bycountry))
+                self.dockwidget.filter_BBox2Coord_bycountry.textChanged.connect(lambda: self.filterCrsList(self.dockwidget.filter_BBox2Coord, self.dockwidget.outputPoly, self.dockwidget.filter_BBox2Coord_bycountry))
+
     
             # connect to provide cleanup on closing of dockwidget
             self.dockwidget.closingPlugin.connect(self.onClosePlugin)
