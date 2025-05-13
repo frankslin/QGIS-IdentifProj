@@ -283,7 +283,7 @@ class BBox2Coord(QgsMapTool):
             transform_context = QgsProject.instance().transformContext()
             QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
 
-            bboxWGS84 = os.path.join(os.path.join(self.script_dir, "config"), "bboxWGS84.shp")
+            bboxWGS84 = os.path.join(os.path.join(self.script_dir, "config"), "bboxWGS84.gpkg")
             self.lyr_bboxWGS84 = QgsVectorLayer(bboxWGS84, 'bboxWGS84', "ogr")
             QgsProject.instance().addMapLayer(self.lyr_bboxWGS84, addToLegend=False)
             
@@ -328,9 +328,9 @@ class BBox2Coord(QgsMapTool):
                 
                 ## Récupération des attributs du SRC  
                 attrs = feature.attributes()
-                epsg = attrs[0]
                 
-                operationDescription = attrs[3]
+                epsg = attrs[feature.fieldNameIndex("auth_id")]
+                operationDescription = attrs[feature.fieldNameIndex("operation")]
                 
                 crs_newpoly = QgsCoordinateReferenceSystem(epsg)
                 try:

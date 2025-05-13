@@ -82,7 +82,7 @@ import json
 # Import other functions
 from .Point2Coord import Point2Coord
 from .BBox2Coord import BBox2Coord
-from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes
+from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, getCountryListFromCrs
 
 #import config_bbox
 
@@ -387,11 +387,11 @@ class IdentifProj:
                     self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
                                              
                 if os.path.exists(json_file_path):
-                    fileOUT = os.path.join(self.config_dir, "bboxWGS84.shp")
+                    fileOUT = os.path.join(self.config_dir, "bboxWGS84.gpkg")
                     if not os.path.exists(fileOUT):
                         json2shpWGS84(json_file_path, fileOUT)
     
-                    fileOUT2 = os.path.join(self.config_dir, "bboxCRS.shp")
+                    fileOUT2 = os.path.join(self.config_dir, "bboxCRS.gpkg")
                     if not os.path.exists(fileOUT2):
                         json2shpCRS(json_file_path, fileOUT2)
                 
@@ -487,7 +487,7 @@ class IdentifProj:
         transform_context = QgsProject.instance().transformContext()
         QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
 
-        bboxCRS = os.path.join(self.plugin_dir, "config", "bboxCRS.shp")
+        bboxCRS = os.path.join(self.plugin_dir, "config", "bboxCRS.gpkg")
         self.lyr_bboxCRS = QgsVectorLayer(bboxCRS, 'bboxCRS', "ogr")
         QgsProject.instance().addMapLayer(self.lyr_bboxCRS, addToLegend=False)
         parameters = {'INPUT':bboxCRS,
@@ -541,7 +541,8 @@ class IdentifProj:
                 
             ## Récupération des attributs du SRC  
             attrs = feature.attributes()
-            epsg = attrs[0]
+            epsg = attrs[feature.fieldNameIndex("auth_id")]
+            
             crs_v = QgsCoordinateReferenceSystem(epsg)
             pt = QgsReferencedPointXY(point, crs_v)
             list_valid_pt.append(pt)
@@ -797,6 +798,8 @@ class IdentifProj:
                 
                 if not bounds.isNull():
                     
+                    areaList = getCountryListFromCrs(crs)
+                    
                     # context.allowFallbackTransform(crs_WGS, crs)
                     
                     transformer = QgsCoordinateTransform(crs_WGS, crs, context)
@@ -843,6 +846,7 @@ class IdentifProj:
                         "type": crsType,
                         "primary region": prim,
                         "sec region": sec,
+                        "areas": areaList,
                         "bounding_box_WGS84": {
                             "x_min": bounds.xMinimum(),
                             "y_min": bounds.yMinimum(),
@@ -855,6 +859,9 @@ class IdentifProj:
                             }
                     }
                     crs_json.append(crs_info)
+                    
+                    # if i > 10:
+                    #     break
                 
                     
         # Fermer la barre de progression

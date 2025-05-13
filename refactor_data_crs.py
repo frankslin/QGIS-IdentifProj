@@ -32,6 +32,7 @@
 
 import json
 import os
+import re
 
 from qgis.core import QgsPoint
 from qgis.core import QgsPolygon
@@ -104,6 +105,7 @@ def create_geoms(jsonCRS):
     name = jsonCRS["name"]
     projectionAcronym = jsonCRS["projectionAcronym"]
     operationDescription = jsonCRS["operationDescription"]
+    areas = jsonCRS["areas"]
     bboxWGS84 = jsonCRS["bounding_box_WGS84"]
     bboxCRS = jsonCRS["transform_bounds"]["coordinates"][0]
 
@@ -118,7 +120,7 @@ def create_geoms(jsonCRS):
    
     PolygonCRS = QgsPolygon(QgsLineString([P1, P2, P3, P4, P1]))
     
-    return PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription
+    return PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription, areas
 
 def getProjTypes(fileIN):
     """
@@ -155,6 +157,48 @@ def getProjTypes(fileIN):
     
     return Lacronym, Loperation
 
+def getCountryListFromCrs(crs):
+    """
+
+    Parameters
+    ----------
+    crs : QgsCoordinateReferenceSystem
+
+    Returns
+    -------
+    T2 : list
+        List of all countries concerned by crs
+
+    """
+    crs2 = crs.toGeographicCrs()
+    
+    T = str(crs2).split(',')
+    for t in T:
+        if not re.search("AREA", t):
+            continue
+        
+        L = list(t)
+        t = ""
+        for l in L:
+            if l == "[" or l == '.':
+                continue
+            t += l
+        
+        t = re.sub('AREA', "", t)
+        t = re.sub(']', "", t)
+        t = re.sub('"', "", t)
+        t = re.sub(':', ";", t)
+        
+        T2 = t.split(";")
+        
+        for i in range(len(T2)):
+            T2[i] = T2[i].strip()
+    
+        T2.sort()
+        return T2
+    
+    return []
+
 def json2shpWGS84(fileIN, fileOUT):
     """
     
@@ -187,24 +231,26 @@ def json2shpWGS84(fileIN, fileOUT):
         fname = QgsField("name",  type=QMetaType.QString, len=254)
         fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
         fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
+        fAreas = QgsField("areas", type=QMetaType.QString, len=10000)
+
     except:
         fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
         fname = QgsField("name",  type=QVariant.String, len=254)
         fProjectionAcronym = QgsField("acronym", type=QVariant.String, len=254)
         fOperationDescription = QgsField("operation", type=QVariant.String, len=254)
+        fAreas = QgsField("areas", type=QVariant.String, len=10000)
+
     
-    prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription])
+    prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas])
     lyr.updateFields()     
     
     for jsonCRS in data:
-        PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription = create_geoms(jsonCRS)
-        print(auth_id, name, projectionAcronym, operationDescription)
-        
-
+        PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription, areas = create_geoms(jsonCRS)
+        # print(auth_id, name, projectionAcronym, operationDescription)
 
         ftr = QgsFeature()
         ftr.setGeometry(PolygonWGS84)
-        ftr.setAttributes([auth_id, name, projectionAcronym, operationDescription])                      
+        ftr.setAttributes([auth_id, name, projectionAcronym, operationDescription, str(areas)])                      
     
         # Add the feature to the layer using this provider (fails)
         prv.addFeatures([ftr])
@@ -220,7 +266,7 @@ def json2shpWGS84(fileIN, fileOUT):
         
     # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
     save_options = QgsVectorFileWriter.SaveVectorOptions()
-    save_options.driverName = "ESRI Shapefile"
+    save_options.driverName = "gpkg"
     save_options.fileEncoding = "UTF-8"
     transform_context = QgsProject.instance().transformContext()
     error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileOUT, transform_context, save_options)
@@ -259,21 +305,24 @@ def json2shpCRS(fileIN, fileOUT):
         fname = QgsField("name",  type=QMetaType.QString, len=254)
         fProjectionAcronym = QgsField("acronym",  type=QMetaType.QString, len=254)
         fOperationDescription = QgsField("operation",  type=QMetaType.QString, len=254)
+        fAreas = QgsField("areas", type=QMetaType.QString, len=10000)
+
     except:
         fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
         fname = QgsField("name",  type=QVariant.String, len=254)
         fProjectionAcronym = QgsField("acronym",  type=QVariant.String, len=254)
         fOperationDescription = QgsField("operation",  type=QVariant.String, len=254)
+        fAreas = QgsField("areas", type=QVariant.String, len=10000)
     
-    prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription]) 
+    prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas]) 
     lyr.updateFields()     
     
     for jsonCRS in data:
-        PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription = create_geoms(jsonCRS)
+        PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription, areas = create_geoms(jsonCRS)
 
         ftr = QgsFeature()
         ftr.setGeometry(PolygonCRS)
-        ftr.setAttributes([auth_id, name, projectionAcronym, operationDescription])                      
+        ftr.setAttributes([auth_id, name, projectionAcronym, operationDescription, str(areas)])                      
     
         # Add the feature to the layer using this provider (fails)
         prv.addFeatures([ftr])
@@ -289,7 +338,7 @@ def json2shpCRS(fileIN, fileOUT):
         
     # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
     save_options = QgsVectorFileWriter.SaveVectorOptions()
-    save_options.driverName = "ESRI Shapefile"
+    save_options.driverName = "gpkg"
     save_options.fileEncoding = "UTF-8"
     transform_context = QgsProject.instance().transformContext()
     error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileOUT, transform_context, save_options)
@@ -298,8 +347,8 @@ def json2shpCRS(fileIN, fileOUT):
 # workingdir = "/home/beilin/.local/share/QGIS/QGIS3/profiles/default/python/plugins/IdentifProj/config/"   
 # fileIN = os.path.join(workingdir, "crs_with_bounds.json")
 
-# fileOUT = os.path.join(workingdir, "bboxWGS84.shp")
+# fileOUT = os.path.join(workingdir, "bboxWGS84.gpkg")
 # json2shpWGS84(fileIN, fileOUT)
 
-# fileOUT2 = os.path.join(workingdir, "bboxCRS.shp")
+# fileOUT2 = os.path.join(workingdir, "bboxCRS.gpkg")
 # json2shpCRS(fileIN, fileOUT2)
