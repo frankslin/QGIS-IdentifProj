@@ -330,7 +330,7 @@ class IdentifProj:
 
         """
         
-        verbose = True
+        verbose = False
 
         currentProjTypeFilter = filterProj.currentText()   
         currentAreaFilter = filterCountry.text().strip()
@@ -355,21 +355,6 @@ class IdentifProj:
             item.setHidden(hidden)
                     
             iterator += 1
-        
-        # if not currentProjTypeFilter == "":
-        #     while iterator.value():
-        #         item = iterator.value()
-        #         if item.operationDescription == currentProjTypeFilter:
-        #             item.setHidden(False)
-        #         else:
-        #             item.setHidden(True)
-        #         iterator += 1
-                
-        # else: 
-        #     while iterator.value():
-        #         item = iterator.value()
-        #         item.setHidden(False)
-        #         iterator += 1
 
 
     #--------------------------------------------------------------------------
@@ -408,7 +393,10 @@ class IdentifProj:
                 except:
                     pass
                 
-                shutil.copyfile(QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg'), os.path.join(self.script_dir, 'data', 'world_map.gpkg'))
+                try:
+                    shutil.copyfile(QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg'), os.path.join(self.data_dir, 'world_map.gpkg'))
+                except:
+                    pass
                 
                 ## Chargement de la map lors du lencement du plugin - map en WGS84
                 root = QgsProject.instance().layerTreeRoot()
@@ -417,27 +405,33 @@ class IdentifProj:
                 for node in root.children():
                     if node.name() == layerName:
                         layerFound = True
+                        self.worldMapLayer = node
                 if (layerFound == False):
                     map_file_path = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
                     # map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
-                    self.loadVectorMap(map_file_path + "|layername=countries", layerName)
+                    self.worldMapLayer = self.loadVectorMap(map_file_path + "|layername=countries", layerName)
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
 
                 json_file_path = os.path.join(self.config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
                     ret = self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
-                                  
-                fileOUT = os.path.join(self.config_dir, "bboxWGS84.gpkg")  
-                fileOUT2 = os.path.join(self.config_dir, "bboxCRS.gpkg")
+                    
+                    try:
+                        self.worldMapLayer.removeSelection()
+                    except:
+                        pass
+                    
+                fileBBoxWGS84 = os.path.join(self.config_dir, "bboxWGS84.gpkg")  
+                fileBBoxCrs = os.path.join(self.config_dir, "bboxCRS.gpkg")
                 if os.path.exists(json_file_path):
-                    if not os.path.exists(fileOUT):
-                        json2shpWGS84(json_file_path, fileOUT)
+                    if not os.path.exists(fileBBoxWGS84):
+                        json2shpWGS84(json_file_path, fileBBoxWGS84)
     
-                    if not os.path.exists(fileOUT2):
-                        json2shpCRS(json_file_path, fileOUT2)
+                    if not os.path.exists(fileBBoxCrs):
+                        json2shpCRS(json_file_path, fileBBoxCrs)
                         
-                if not os.path.exists(fileOUT):
+                if not os.path.exists(fileBBoxWGS84) or  not os.path.exists(fileBBoxCrs):
                     self.pluginIsActive = False
                     self.dockwidget = None
                     return
@@ -1000,6 +994,7 @@ class IdentifProj:
             print("Layer failed to load!")
         else:
             QgsProject.instance().addMapLayer(vlayer)
+            return vlayer
         
     #--------------------------------------------------------------------------
     ### Méthodes qui gèrent les autres fonctionnalités du plugin 

@@ -318,7 +318,8 @@ class Point2Coord(QgsMapTool):
             self.dockwidget.filter_Point2Coord_byProjType.clear()
             self.dockwidget.filter_Point2Coord_byProjType.addItem("")
             for operation in Loperation:
-                self.dockwidget.filter_Point2Coord_byProjType.addItem(operation)
+                if isinstance(operation, str):
+                    self.dockwidget.filter_Point2Coord_byProjType.addItem(operation)
                 
             ## Fermer la barre de progression
             if nCandidateCrs > nMiniCandidateCrs:

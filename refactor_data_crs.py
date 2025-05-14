@@ -202,14 +202,11 @@ def getCountryListFromCrs(crs, dataDir):
             T2[i] = T2[i].strip()
         
     if len(T2)==1 and re.search("World", T2[0], re.IGNORECASE):
-        
-        T2 = []
+    
         eps = 1e-3
         
-        worldMapFile = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
-        # worldMapFile = os.path.join(dataDir, "world_map.gpkg") 
+        worldMapFile = os.path.join(dataDir, "world_map.gpkg") 
         worldMap = worldMapFile + '|layername=countries'
-        # worlMapLayer = QgsVectorLayer(worldMap)
         
         if crs.bounds().width() < crs2.bounds().width() - eps and crs.bounds().height() < crs2.bounds().height() - eps:
             lyr = QgsVectorLayer('Polygon?crs=epsg:4326', 'area', "memory")
@@ -228,17 +225,13 @@ def getCountryListFromCrs(crs, dataDir):
             transform_context = QgsProject.instance().transformContext()
             QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
             
+            fileIntersect = os.path.join(tmpDir, "intersec.gpkg")
             parameters = {'INPUT': worldMap,
                           'PREDICATE': [0],
                           'INTERSECT': fileTMP,
-                          'METHOD': 0}
-            # print("native:selectbylocation", parameters)
-            processing.run("native:selectbylocation", parameters)
-            
-            fileIntersect = os.path.join(tmpDir, "intersec.gpkg")
-            parameters = { 'INPUT' : worldMap, 'OUTPUT' : fileIntersect}
-            # print('native:saveselectedfeatures', parameters)
-            processing.run('native:saveselectedfeatures', parameters)   
+                          'METHOD': 0,
+                          'OUTPUT':fileIntersect}
+            processing.run("native:extractbylocation", parameters)
             
             lyr = QgsVectorLayer(fileIntersect + "|layername=intersec")
             features = lyr.getFeatures()
@@ -249,8 +242,8 @@ def getCountryListFromCrs(crs, dataDir):
                 if isinstance(name, str):
                     T2 += [name]
                 
-            print(lyr.featureCount())
-            print(T2)
+            # print(lyr.featureCount())
+            # print(T2)
             shutil.rmtree(tmpDir)
         
     T2.sort()

@@ -16,7 +16,8 @@ tracker=https://gitlab.com/leo.lrx/IdentifProj/-/issues
 repository=https://gitlab.com/leo.lrx/IdentifProj
 # End of mandatory metadata
 
-changelog=0.4 Refactor BBox2Coord for performance, filter projection types in Point2Coord and BBox2Coord, legend based on projection type for Coord2Point
+changelog=0.5 Possibility to filter Point2Coord and BBox2Coord on projection type and/or couuntry or area name
+   0.4 Refactor BBox2Coord for performance, filter projection types in Point2Coord and BBox2Coord, legend based on projection type for Coord2Point
    0.3 Bug correction
    0.2 Bug correction
    0.1 Initial release
@@ -28,7 +29,7 @@ hasProcessingProvider=no
 # changelog=
 
 # Tags are comma separated with spaces allowed
-tags=geodesy,CRS,projection,coordinates,longitude,latitude,easting,northing
+tags=geodesy,CRS,projection,coordinates,longitude,latitude,easting,northing,UTM,Mercator,lcc,merc
 
 homepage=https://gitlab.com/leo.lrx/IdentifProj
 category=Plugins
