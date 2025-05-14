@@ -79,6 +79,7 @@ from .IdentifProj_dockwidget import IdentifProjDockWidget
 import os.path
 import json
 import re
+import shutil
 
 # Import other functions
 from .Point2Coord import Point2Coord
@@ -399,6 +400,15 @@ class IdentifProj:
                 self.config["script_dir"] = self.script_dir
                 self.config["config_dir"] = self.config_dir
                 self.config["tmp_dir"] = self.tmp_dir
+                self.data_dir = os.path.join(self.script_dir, 'data')
+                self.config["data_dir"] = self.data_dir
+                
+                try:
+                    os.mkdir(self.data_dir)
+                except:
+                    pass
+                
+                shutil.copyfile(QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg'), os.path.join(self.script_dir, 'data', 'world_map.gpkg'))
                 
                 ## Chargement de la map lors du lencement du plugin - map en WGS84
                 root = QgsProject.instance().layerTreeRoot()
@@ -416,16 +426,21 @@ class IdentifProj:
 
                 json_file_path = os.path.join(self.config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
-                    self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
-                                             
+                    ret = self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
+                                  
+                fileOUT = os.path.join(self.config_dir, "bboxWGS84.gpkg")  
+                fileOUT2 = os.path.join(self.config_dir, "bboxCRS.gpkg")
                 if os.path.exists(json_file_path):
-                    fileOUT = os.path.join(self.config_dir, "bboxWGS84.gpkg")
                     if not os.path.exists(fileOUT):
                         json2shpWGS84(json_file_path, fileOUT)
     
-                    fileOUT2 = os.path.join(self.config_dir, "bboxCRS.gpkg")
                     if not os.path.exists(fileOUT2):
                         json2shpCRS(json_file_path, fileOUT2)
+                        
+                if not os.path.exists(fileOUT):
+                    self.pluginIsActive = False
+                    self.dockwidget = None
+                    return
                 
                 ## Chargement du fichier json de configuration dans une variable utilisée dans les différentes fonctionnalités
                 self.data = self.load_crs_data(json_file_path)
@@ -802,7 +817,7 @@ class IdentifProj:
         progress = QProgressDialog("Building CRS database...\nThis task will be done only one time, at first start of the plugin", "Cancel", 0, len(liste_crs), self.iface.mainWindow())
         progress.setWindowModality(Qt.WindowModal)
         progress.setMinimumDuration(0)
-        progress.setCancelButton(None)
+        # progress.setCancelButton(None)
         progress.setValue(0)
         i = 0
         
@@ -827,13 +842,16 @@ class IdentifProj:
             i+=1
             progress.setValue(i)  
             
+            if progress.wasCanceled():
+                return False
+            
             
             if crs.isValid():
                 bounds = crs.bounds()  # Bounding box en WGS 84
                 
                 if not bounds.isNull():
                     
-                    areaList = getCountryListFromCrs(crs)
+                    areaList = getCountryListFromCrs(crs, self.data_dir)
                     
                     # context.allowFallbackTransform(crs_WGS, crs)
                     
@@ -895,6 +913,12 @@ class IdentifProj:
                     }
                     crs_json.append(crs_info)
                     
+                    try:
+                        s = json.dumps({"areas": areaList})
+
+                    except Exception as err:
+                        print(err)
+                        print(areaList)
                     # if i > 10:
                     #     break
                 

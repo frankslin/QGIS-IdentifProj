@@ -33,7 +33,11 @@
 import json
 import os
 import re
+import tempfile
+import shutil
 
+from qgis.core import QgsGeometry
+from qgis.core import QgsPathResolver
 from qgis.core import QgsPoint
 from qgis.core import QgsPolygon
 from qgis.core import QgsLineString
@@ -42,6 +46,8 @@ from qgis.core import QgsFeature
 from qgis.core import QgsProject
 from qgis.core import QgsVectorFileWriter
 from qgis.core import QgsField
+
+import processing
 
 try:
     from PyQt5.QtCore import QVariant
@@ -157,7 +163,7 @@ def getProjTypes(fileIN):
     
     return Lacronym, Loperation
 
-def getCountryListFromCrs(crs):
+def getCountryListFromCrs(crs, dataDir):
     """
 
     Parameters
@@ -173,6 +179,7 @@ def getCountryListFromCrs(crs):
     crs2 = crs.toGeographicCrs()
     
     T = str(crs2).split(',')
+    T2 = []
     for t in T:
         if not re.search("AREA", t):
             continue
@@ -193,11 +200,61 @@ def getCountryListFromCrs(crs):
         
         for i in range(len(T2)):
             T2[i] = T2[i].strip()
-    
-        T2.sort()
-        return T2
-    
-    return []
+        
+    if len(T2)==1 and re.search("World", T2[0], re.IGNORECASE):
+        
+        T2 = []
+        eps = 1e-3
+        
+        worldMapFile = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
+        # worldMapFile = os.path.join(dataDir, "world_map.gpkg") 
+        worldMap = worldMapFile + '|layername=countries'
+        # worlMapLayer = QgsVectorLayer(worldMap)
+        
+        if crs.bounds().width() < crs2.bounds().width() - eps and crs.bounds().height() < crs2.bounds().height() - eps:
+            lyr = QgsVectorLayer('Polygon?crs=epsg:4326', 'area', "memory")
+            lyr.startEditing()
+            prv = lyr.dataProvider()
+            ftr = QgsFeature()
+            ftr.setGeometry(QgsGeometry.fromRect(crs.bounds()))
+            prv.addFeatures([ftr])
+            
+            tmpDir = tempfile.mkdtemp()
+            
+            fileTMP = os.path.join(tmpDir, "poly.gpkg")
+            save_options = QgsVectorFileWriter.SaveVectorOptions()
+            save_options.driverName = "gpkg"
+            save_options.fileEncoding = "UTF-8"
+            transform_context = QgsProject.instance().transformContext()
+            QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileTMP, transform_context, save_options)
+            
+            parameters = {'INPUT': worldMap,
+                          'PREDICATE': [0],
+                          'INTERSECT': fileTMP,
+                          'METHOD': 0}
+            # print("native:selectbylocation", parameters)
+            processing.run("native:selectbylocation", parameters)
+            
+            fileIntersect = os.path.join(tmpDir, "intersec.gpkg")
+            parameters = { 'INPUT' : worldMap, 'OUTPUT' : fileIntersect}
+            # print('native:saveselectedfeatures', parameters)
+            processing.run('native:saveselectedfeatures', parameters)   
+            
+            lyr = QgsVectorLayer(fileIntersect + "|layername=intersec")
+            features = lyr.getFeatures()
+
+            for feature in features:
+                attrs = feature.attributes()
+                name = attrs[feature.fieldNameIndex("NAME")]   
+                if isinstance(name, str):
+                    T2 += [name]
+                
+            print(lyr.featureCount())
+            print(T2)
+            shutil.rmtree(tmpDir)
+        
+    T2.sort()
+    return T2
 
 def json2shpWGS84(fileIN, fileOUT):
     """
