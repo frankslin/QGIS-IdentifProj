@@ -163,6 +163,30 @@ def getProjTypes(fileIN):
     
     return Lacronym, Loperation
 
+def getProjDBPath():
+    """
+    get proj.db file used by Qgis
+
+    Returns
+    -------
+    pathProjDB : str
+        DESCRIPTION.
+
+    """
+    import os
+    from osgeo import osr
+    
+    pathProjDB = ""
+    paths = osr.GetPROJSearchPaths()
+    
+    for path in paths:
+        if os.path.exists(os.path.join(path, "proj.db")):
+            pathProjDB = os.path.join(path, "proj.db")
+            break
+        
+    return pathProjDB
+
+
 def getCountryListFromCrs(crs, dataDir):
     """
 
