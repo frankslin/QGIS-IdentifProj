@@ -84,7 +84,7 @@ import shutil
 # Import other functions
 from .Point2Coord import Point2Coord
 from .BBox2Coord import BBox2Coord
-from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, getCountryListFromCrs
+from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, getCountryListFromCrs, openProjDB
 
 #import config_bbox
 
@@ -818,6 +818,8 @@ class IdentifProj:
         log = os.path.join(self.tmp_dir, "crs_database.log")
         Llog = []
         
+        cursor = openProjDB()
+        
         # context = QgsProject.instance().transformContext()
         context = QgsCoordinateTransformContext()
         
@@ -845,7 +847,7 @@ class IdentifProj:
                 
                 if not bounds.isNull():
                     
-                    areaList = getCountryListFromCrs(crs, self.data_dir)
+                    areaList = getCountryListFromCrs(crs, self.data_dir, cursor)
                     
                     # context.allowFallbackTransform(crs_WGS, crs)
                     

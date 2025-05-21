@@ -269,7 +269,7 @@ def getCountryListFromProjDB(auth, code, cursor):
 
 
 
-def getCountryListFromCrs(crs, dataDir):
+def getCountryListFromCrs(crs, dataDir, cursor):
     """
 
     Parameters
@@ -284,7 +284,7 @@ def getCountryListFromCrs(crs, dataDir):
     """
     try:
         auth, code = crs.authid().split(':')
-        cursor = openProjDB()
+        # cursor = openProjDB()
         L = getCountryListFromProjDB(auth, code, cursor)
     except:
         L = []
