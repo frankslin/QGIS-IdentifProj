@@ -35,6 +35,7 @@ import os
 import re
 import tempfile
 import shutil
+import sqlite3
 
 from qgis.core import QgsGeometry
 from qgis.core import QgsPathResolver
@@ -186,6 +187,87 @@ def getProjDBPath():
         
     return pathProjDB
 
+def openProjDB():
+    """
+    Open proj.db fila as sqlite3 file
+
+    Returns
+    -------
+    cursor : database cursor
+        DESCRIPTION.
+
+    """
+    try:
+        con = sqlite3.connect(getProjDBPath())
+        cursor = con.cursor()
+    except:
+        return None
+    return cursor
+
+def getCountryListFromProjDB(auth, code, cursor):
+    """
+    get country or area list from proj.db database
+
+    Parameters
+    ----------
+    auth : str
+        proj authority
+    code : str
+        proj code
+    cursor : TYPE
+        sqlite3 cursor
+
+    Returns
+    -------
+    L : TYPE
+        DESCRIPTION.
+
+    """
+    
+    L = []
+    
+    req = "SELECT * FROM usage WHERE object_auth_name=\"%s\" AND object_code=\"%s\"" % (auth, code)
+    print(req)
+    res = cursor.execute(req)
+    r = res.fetchall()
+    # print(r, type(r))
+
+    L = []
+    for y in res.description:
+        L += [y[0]]
+    y = L.index('extent_code')
+    code = r[0][y]
+
+    # print(code)
+
+    res = cursor.execute("SELECT * FROM extent WHERE code=%d" % code)
+    r = res.fetchall()
+    # print(r, type(r))
+
+    L = []
+    for y in res.description:
+        L += [y[0]]
+    y = L.index('description')
+    code = r[0][y]
+    
+    t = ""
+    for l in code:
+        if l == "[" or l == '.':
+            continue
+        t += l
+    
+    t = re.sub(']', "", t)
+    t = re.sub('"', "", t)
+    t = re.sub(':', ";", t)
+    
+    T2 = t.split(";")
+    for i in range(len(T2)):
+        T2[i] = T2[i].strip()
+
+    
+    return T2
+
+
 
 def getCountryListFromCrs(crs, dataDir):
     """
@@ -200,6 +282,16 @@ def getCountryListFromCrs(crs, dataDir):
         List of all countries concerned by crs
 
     """
+    try:
+        auth, code = crs.authid().split(':')
+        cursor = openProjDB()
+        L = getCountryListFromProjDB(auth, code, cursor)
+    except:
+        L = []
+        
+    if len(L)>0:
+        return L
+    
     crs2 = crs.toGeographicCrs()
     
     T = str(crs2).split(',')
