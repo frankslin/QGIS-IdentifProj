@@ -204,7 +204,62 @@ def openProjDB():
         return None
     return cursor
 
-def getCountryListFromProjDB(auth, code, cursor):
+def getCRSAreaFromProjDB():
+    """
+    Crates dictionnary with 
+    - key : auth:code fo example 'epsg;2154'
+    - value : liste of areas, for example 'France'
+
+    Parameters
+    ----------
+
+    Returns
+    -------
+    D : dictionnary
+        DESCRIPTION.
+        D['IGNF:LAMB93'] = 'FRANCE METROPOLITAINE (CORSE COMPRISE)'
+
+    """
+    
+    cursor = openProjDB()
+
+    req = "SELECT object_auth_name, object_code, description FROM usage INNER JOIN extent ON usage.extent_code = extent.code AND usage.extent_auth_name = extent.auth_name"
+    print(req)
+    res = cursor.execute(req)
+    # print(res.description)
+    des = res.description
+    for line in des:
+        print(line)
+    areas = res.fetchall()
+    print(len(areas))
+    L = []
+    for area in areas:
+        # if str(area[1]) == "3034":
+        # print(area)
+        
+        area1 = area[2]
+        t = ""
+        for l in area1:
+            if l == '.':
+                continue
+            t += l
+        area1 = re.sub('"', "", t)
+        area1 = re.sub(':', ";", area1)
+        # area1 = re.sub('\.', "", area1)
+        
+        T2 = area1.split(";")
+        for i in range(len(T2)):
+            T2[i] = T2[i].strip()
+        # print(T2)
+        L.append({"epsg": area[0] +':'+str(area[1]), "areas": T2})
+        
+    D = {}
+    for l in L:
+        D[l["epsg"]] = l["areas"]
+    return D
+
+
+def getCountryListFromProjDB2(auth, code, cursor):
     """
     get country or area list from proj.db database
 
