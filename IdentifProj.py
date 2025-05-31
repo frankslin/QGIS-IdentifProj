@@ -84,7 +84,7 @@ import shutil
 # Import other functions
 from .Point2Coord import Point2Coord
 from .BBox2Coord import BBox2Coord
-from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, getCountryListFromCrs, getCRSAreaFromProjDB, openProjDB
+from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, getCountryListFromCrs, getCRSAreaFromProjDB, getCountriesTrigrams
 
 #import config_bbox
 
@@ -393,12 +393,15 @@ class IdentifProj:
                 except:
                     pass
                 
+                self.originalWorldMapFile = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
+                self.worldMapFile = os.path.join(self.data_dir, 'world_map.gpkg')
                 try:
-                    shutil.copyfile(QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg'), os.path.join(self.data_dir, 'world_map.gpkg'))
+                    shutil.copyfile(self.originalWorldMapFile, self.worldMapFile)
                 except:
                     pass
+
                 
-                ## Chargement de la map lors du lencement du plugin - map en WGS84
+                ## Chargement de la map lors du lancement du plugin - map en WGS84
                 root = QgsProject.instance().layerTreeRoot()
                 layerName = "Countries"
                 layerFound = False
@@ -410,6 +413,7 @@ class IdentifProj:
                     map_file_path = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
                     # map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
                     self.worldMapLayer = self.loadVectorMap(map_file_path + "|layername=countries", layerName)
+
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
 
@@ -818,8 +822,16 @@ class IdentifProj:
         log = os.path.join(self.tmp_dir, "crs_database.log")
         Llog = []
         
-        cursor = openProjDB()
+        progress.setValue(2)
+        trigrams = getCountriesTrigrams(self.worldMapFile)
         areaDict = getCRSAreaFromProjDB()
+        for index, (key, value) in enumerate(areaDict.items()):
+            for j in range(len(trigrams)):
+                for k in range(len(value)):
+                    if re.search(trigrams[j]["name"], value[k], re.IGNORECASE):
+                        areaDict[key] += [trigrams[j]["trigram"]]
+                        
+        # print(areaDict["EPSG:3034"])
         
         # context = QgsProject.instance().transformContext()
         context = QgsCoordinateTransformContext()
@@ -837,7 +849,7 @@ class IdentifProj:
             
             ## Gestion de la progessbar
             i+=1
-            progress.setValue(i)  
+            progress.setValue(max(2,i))  
             
             if progress.wasCanceled():
                 return False
@@ -849,8 +861,9 @@ class IdentifProj:
                     
                     try:
                         areaList = areaDict[crs.authid().upper()]
-                    except:
-                        areaList = getCountryListFromCrs(crs, self.data_dir, cursor)
+                    except Exception as err:
+                        print("Error while creating country list for %s :" % crs.authid().upper(), err)
+                        areaList = getCountryListFromCrs(crs, self.data_dir)
                         
                     # context.allowFallbackTransform(crs_WGS, crs)
                     

@@ -60,6 +60,9 @@ try:
 except:
     pass
 
+def wrap(s, w):
+    return [s[i:i + w] for i in range(0, len(s), w)]
+
 def load_data_crs(filename):
     """
 
@@ -188,27 +191,67 @@ def getProjDBPath():
     return pathProjDB
 
 def openProjDB():
+    return openDB(getProjDBPath())
+
+def openDB(DBfile):
     """
-    Open proj.db fila as sqlite3 file
+    
+
+    Parameters
+    ----------
+    DBfile : TYPE
+        DESCRIPTION.
 
     Returns
     -------
-    cursor : database cursor
+    connection : TYPE
+        DESCRIPTION.
+    cursor
         DESCRIPTION.
 
     """
+    
     try:
-        con = sqlite3.connect(getProjDBPath())
-        cursor = con.cursor()
+        connection = sqlite3.connect(DBfile)
+        cursor = connection.cursor()
     except:
-        return None
-    return cursor
+        return None, None
+    return connection, cursor
+
+def getCountriesTrigrams(mapFilePath):
+    """
+    get all countries from Qgis world base map
+
+    Parameters
+    ----------
+    mapFilePath : str
+        file path to world map gpkg.
+
+    Returns
+    -------
+    countries : list of dictionnaries
+        ex : {'name': 'Norway', 'trigram': 'NOR'}
+        
+
+    """
+
+    connection = sqlite3.connect(mapFilePath)
+    cursor = connection.cursor()
+    res = cursor.execute("SELECT * FROM countries")
+    countries = res.fetchall()
+    connection.close()
+    Lcountries = []
+    for country in countries:
+        if not country[3]==None and not country[5]==None:
+            Lcountries += [{"name":country[3], "trigram":country[5]}]
+    return Lcountries
+ 
 
 def getCRSAreaFromProjDB():
     """
     Crates dictionnary with 
-    - key : auth:code fo example 'epsg;2154'
-    - value : liste of areas, for example 'France'
+    - key : auth:code for example 'IGNF:LAMB93'
+    - value : liste of areas, for example 'FRANCE METROPOLITAINE (CORSE COMPRISE)'
 
     Parameters
     ----------
@@ -221,17 +264,17 @@ def getCRSAreaFromProjDB():
 
     """
     
-    cursor = openProjDB()
+    connection, cursor = openDB(getProjDBPath())
 
     req = "SELECT object_auth_name, object_code, description FROM usage INNER JOIN extent ON usage.extent_code = extent.code AND usage.extent_auth_name = extent.auth_name"
-    print(req)
+    # print(req)
     res = cursor.execute(req)
     # print(res.description)
     des = res.description
     for line in des:
         print(line)
     areas = res.fetchall()
-    print(len(areas))
+    # print(len(areas))
     L = []
     for area in areas:
         # if str(area[1]) == "3034":
@@ -253,13 +296,15 @@ def getCRSAreaFromProjDB():
         # print(T2)
         L.append({"epsg": area[0] +':'+str(area[1]), "areas": T2})
         
+    connection.close()
+        
     D = {}
     for l in L:
         D[l["epsg"]] = l["areas"]
     return D
 
 
-def getCountryListFromProjDB2(auth, code, cursor):
+def getCountryListFromProjDB(auth, code, cursor):
     """
     get country or area list from proj.db database
 
@@ -278,6 +323,10 @@ def getCountryListFromProjDB2(auth, code, cursor):
         DESCRIPTION.
 
     """
+    
+    print("getCountryListFromProjDB for %s:%s", str(auth), str(code))
+    
+    connection, cursor = openProjDB()
     
     L = []
     
@@ -324,7 +373,7 @@ def getCountryListFromProjDB2(auth, code, cursor):
 
 
 
-def getCountryListFromCrs(crs, dataDir, cursor):
+def getCountryListFromCrs(crs, dataDir):
     """
 
     Parameters
@@ -339,7 +388,7 @@ def getCountryListFromCrs(crs, dataDir, cursor):
     """
     try:
         auth, code = crs.authid().split(':')
-        # cursor = openProjDB()
+        # cursor = openDB(getProjDBPath())
         L = getCountryListFromProjDB(auth, code, cursor)
     except:
         L = []
@@ -452,6 +501,179 @@ def json2shpWGS84(fileIN, fileOUT):
         fname = QgsField("name",  type=QMetaType.QString, len=254)
         fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
         fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
+        fAreas1 = QgsField("areas1", type=QMetaType.QString, len=254)
+        fAreas2 = QgsField("areas2", type=QMetaType.QString, len=254)
+        fAreas3 = QgsField("areas3", type=QMetaType.QString, len=254)
+        fAreas4 = QgsField("areas4", type=QMetaType.QString, len=254)
+        fAreas5 = QgsField("areas5", type=QMetaType.QString, len=254)
+        fAreas6 = QgsField("areas6", type=QMetaType.QString, len=254)
+
+    except:
+        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
+        fname = QgsField("name",  type=QVariant.String, len=254)
+        fProjectionAcronym = QgsField("acronym", type=QVariant.String, len=254)
+        fOperationDescription = QgsField("operation", type=QVariant.String, len=254)
+        fAreas1 = QgsField("areas1", type=QVariant.String, len=254)
+        fAreas2 = QgsField("areas2", type=QVariant.String, len=254)
+        fAreas3 = QgsField("areas3", type=QVariant.String, len=254)
+        fAreas4 = QgsField("areas4", type=QVariant.String, len=254)
+        fAreas5 = QgsField("areas5", type=QVariant.String, len=254)
+        fAreas6 = QgsField("areas6", type=QVariant.String, len=254)
+
+    
+    prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas1, fAreas2, fAreas3, fAreas4, fAreas5, fAreas6])
+    lyr.updateFields()     
+    
+    for jsonCRS in data:
+        PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription, areas = create_geoms(jsonCRS)
+
+        ftr = QgsFeature()
+        ftr.setGeometry(PolygonWGS84)
+        
+        Lstr = wrap(str(areas), 254)
+        for i in range(len(Lstr), 6):
+            Lstr.append('')
+            
+        ftr.setAttributes([auth_id, name, projectionAcronym, operationDescription, Lstr[0], Lstr[1], Lstr[2], Lstr[3], Lstr[4], Lstr[4]])                      
+    
+        # Add the feature to the layer using this provider (fails)
+        prv.addFeatures([ftr])
+        
+    lyr.updateExtents()
+
+    commited = lyr.commitChanges()
+    if commited:
+        print("ok")
+    else:
+        print(f'{lyr.commitErrors()}')
+        # return False
+        
+    # Write to a geopackage format dataset using UTF-8 text encoding
+    save_options = QgsVectorFileWriter.SaveVectorOptions()
+    save_options.driverName = "gpkg"
+    save_options.fileEncoding = "UTF-8"
+    transform_context = QgsProject.instance().transformContext()
+    error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileOUT, transform_context, save_options)
+    
+
+    
+def json2shpCRS(fileIN, fileOUT):
+    """
+    
+    Parameters
+    ----------
+    fileIN : filepath
+        file path of json created by calc_BBox
+    fileOUT : filepath
+        shapefile file path for bboxes in native projection
+
+    Returns
+    -------
+    None.
+
+    """
+    
+    data = load_data_crs(fileIN)
+ 
+    crs = "epsg:3857"
+    lyr = QgsVectorLayer('Polygon?crs=' + crs, 'CRS', "memory")
+    # Prj = QgsProject.instance()  # ADD THIS LINE
+    # Prj.addMapLayers([lyr])  
+
+    lyr.startEditing()
+    # Set an object for the data provider for the layer
+    prv = lyr.dataProvider()
+    
+    try:
+        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
+        fname = QgsField("name",  type=QMetaType.QString, len=254)
+        fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
+        fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
+        fAreas1 = QgsField("areas1", type=QMetaType.QString, len=254)
+        fAreas2 = QgsField("areas2", type=QMetaType.QString, len=254)
+        fAreas3 = QgsField("areas3", type=QMetaType.QString, len=254)
+        fAreas4 = QgsField("areas4", type=QMetaType.QString, len=254)
+        fAreas5 = QgsField("areas5", type=QMetaType.QString, len=254)
+        fAreas6 = QgsField("areas6", type=QMetaType.QString, len=254)
+
+    except:
+        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
+        fname = QgsField("name",  type=QVariant.String, len=254)
+        fProjectionAcronym = QgsField("acronym", type=QVariant.String, len=254)
+        fOperationDescription = QgsField("operation", type=QVariant.String, len=254)
+        fAreas1 = QgsField("areas1", type=QVariant.String, len=254)
+        fAreas2 = QgsField("areas2", type=QVariant.String, len=254)
+        fAreas3 = QgsField("areas3", type=QVariant.String, len=254)
+        fAreas4 = QgsField("areas4", type=QVariant.String, len=254)
+        fAreas5 = QgsField("areas5", type=QVariant.String, len=254)
+        fAreas6 = QgsField("areas6", type=QVariant.String, len=254)
+    
+    prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas1, fAreas2, fAreas3, fAreas4, fAreas5, fAreas6])
+    lyr.updateFields()     
+    
+    for jsonCRS in data:
+        PolygonWGS84, PolygonCRS, auth_id, name, projectionAcronym, operationDescription, areas = create_geoms(jsonCRS)
+
+        ftr = QgsFeature()
+        ftr.setGeometry(PolygonCRS)
+
+        Lstr = wrap(str(areas), 254)
+        for i in range(len(Lstr), 6):
+            Lstr.append('')
+            
+        ftr.setAttributes([auth_id, name, projectionAcronym, operationDescription, Lstr[0], Lstr[1], Lstr[2], Lstr[3], Lstr[4], Lstr[4]])                                        
+    
+        # Add the feature to the layer using this provider (fails)
+        prv.addFeatures([ftr])
+
+    commited = lyr.commitChanges()
+    if commited:
+        print("ok")
+    else:
+        print(f'{lyr.commitErrors()}')
+        # return False
+        
+    lyr.updateExtents()
+        
+    # Write to a geopackage format dataset using UTF-8 text encoding
+    save_options = QgsVectorFileWriter.SaveVectorOptions()
+    save_options.driverName = "gpkg"
+    save_options.fileEncoding = "UTF-8"
+    transform_context = QgsProject.instance().transformContext()
+    error = QgsVectorFileWriter.writeAsVectorFormatV3(lyr, fileOUT, transform_context, save_options)
+    
+def json2shpWGS84_2(fileIN, fileOUT):
+    """
+    
+    Parameters
+    ----------
+    fileIN : filepath
+        file path of json created by calc_BBox
+    fileOUT : filepath
+        shapefile file path for bboxes in WGS84
+
+    Returns
+    -------
+    None.
+
+    """
+    
+    data = load_data_crs(fileIN)
+ 
+    crs = "epsg:4326"
+    lyr = QgsVectorLayer('Polygon?crs=' + crs, 'CRS', "memory")
+    # Prj = QgsProject.instance()  # ADD THIS LINE
+    # Prj.addMapLayers([lyr])  
+
+    lyr.startEditing()
+    # Set an object for the data provider for the layer
+    prv = lyr.dataProvider()
+    
+    try:
+        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
+        fname = QgsField("name",  type=QMetaType.QString, len=254)
+        fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
+        fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
         fAreas = QgsField("areas", type=QMetaType.QString, len=10000)
 
     except:
@@ -485,7 +707,7 @@ def json2shpWGS84(fileIN, fileOUT):
         print(f'{lyr.commitErrors()}')
         # return False
         
-    # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
+    # Write to a geopackage format dataset using UTF-8 text encoding
     save_options = QgsVectorFileWriter.SaveVectorOptions()
     save_options.driverName = "gpkg"
     save_options.fileEncoding = "UTF-8"
@@ -494,7 +716,7 @@ def json2shpWGS84(fileIN, fileOUT):
     
 
     
-def json2shpCRS(fileIN, fileOUT):
+def json2shpCRS_2(fileIN, fileOUT):
     """
     
     Parameters
@@ -557,7 +779,7 @@ def json2shpCRS(fileIN, fileOUT):
         
     lyr.updateExtents()
         
-    # Write to an ESRI Shapefile format dataset using UTF-8 text encoding
+    # Write to a geopackage format dataset using UTF-8 text encoding
     save_options = QgsVectorFileWriter.SaveVectorOptions()
     save_options.driverName = "gpkg"
     save_options.fileEncoding = "UTF-8"

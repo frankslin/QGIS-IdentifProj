@@ -257,7 +257,13 @@ class Point2Coord(QgsMapTool):
                 
                 projectionAcronym = attrs[feature.fieldNameIndex("acronym")]
                 operationDescription = attrs[feature.fieldNameIndex("operation")]
-                areas = attrs[feature.fieldNameIndex("areas")]
+                
+                areas = str(attrs[feature.fieldNameIndex("areas1")]) \
+                    + str(attrs[feature.fieldNameIndex("areas2")]) \
+                    + str(attrs[feature.fieldNameIndex("areas3")]) \
+                    + str(attrs[feature.fieldNameIndex("areas4")]) \
+                    + str(attrs[feature.fieldNameIndex("areas5")]) \
+                    + str(attrs[feature.fieldNameIndex("areas6")]) \
                 
                 # epsg = crs["auth_id"]
                 crs_newpt = QgsCoordinateReferenceSystem(epsg)
@@ -297,6 +303,8 @@ class Point2Coord(QgsMapTool):
                         item.projectionAcronym = projectionAcronym
                         item.operationDescription = operationDescription
                         item.areas = areas
+                        
+                        # print(crs_display, areas)
                         
                         self.dockwidget.outputFrame.addTopLevelItem(item)
                 

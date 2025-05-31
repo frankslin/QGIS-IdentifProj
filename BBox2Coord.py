@@ -331,7 +331,14 @@ class BBox2Coord(QgsMapTool):
                 
                 epsg = attrs[feature.fieldNameIndex("auth_id")]
                 operationDescription = attrs[feature.fieldNameIndex("operation")]
-                areas = attrs[feature.fieldNameIndex("areas")]
+                
+                # areas = attrs[feature.fieldNameIndex("areas")]
+                areas = str(attrs[feature.fieldNameIndex("areas1")]) \
+                    + str(attrs[feature.fieldNameIndex("areas2")]) \
+                    + str(attrs[feature.fieldNameIndex("areas3")]) \
+                    + str(attrs[feature.fieldNameIndex("areas4")]) \
+                    + str(attrs[feature.fieldNameIndex("areas5")]) \
+                    + str(attrs[feature.fieldNameIndex("areas6")]) \
                 
                 crs_newpoly = QgsCoordinateReferenceSystem(epsg)
                 try:
