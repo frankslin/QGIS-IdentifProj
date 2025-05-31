@@ -246,8 +246,59 @@ def getCountriesTrigrams(mapFilePath):
             Lcountries += [{"name":country[3], "trigram":country[5]}]
     return Lcountries
  
+    
+def addTrigramsToProjDB(worldMap, projDB):
+    """
+    Add trigrams to area list une usage table (proj.db)
 
-def getCRSAreaFromProjDB():
+    Parameters
+    ----------
+    worldMap : str
+        world map geopackage path
+    projDB : str
+        proj.db file path
+
+    Returns
+    -------
+    None.
+
+    """
+    trigrams = getCountriesTrigrams(worldMap)
+    
+    connection = sqlite3.connect(projDB)
+    cursor = connection.cursor()
+    req1 = "SELECT * FROM extent"
+    res1 = cursor.execute(req1)
+    extents = res1.fetchall()
+    
+    for extent in extents:
+        auth = extent[0]
+        code = extent[1]
+        # print(auth, code)
+        description = extent[3]
+        description2 = ""
+        for i in range(len(description)):
+            if not description[i] == '"':
+                description2 += description[i]
+        newdescription = description2
+        
+        for elem in trigrams:
+            if re.search(elem["name"], description, re.IGNORECASE):
+                trigram = elem["trigram"]
+                if re.search(trigram, newdescription):
+                    continue
+                newdescription += ';' + trigram
+        if not newdescription==description:
+            
+            req2 = "UPDATE extent SET description = \"%s\" WHERE auth_name=\"%s\" AND code=\"%s\"" % (newdescription, str(auth), str(code))
+            # print(req2)
+            cursor.execute(req2)
+            connection.commit()
+        
+    cursor.close()
+    connection.close()
+
+def getCRSAreaFromProjDB(projDB):
     """
     Crates dictionnary with 
     - key : auth:code for example 'IGNF:LAMB93'
@@ -264,7 +315,7 @@ def getCRSAreaFromProjDB():
 
     """
     
-    connection, cursor = openDB(getProjDBPath())
+    connection, cursor = openDB(projDB)
 
     req = "SELECT object_auth_name, object_code, description FROM usage INNER JOIN extent ON usage.extent_code = extent.code AND usage.extent_auth_name = extent.auth_name"
     # print(req)

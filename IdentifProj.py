@@ -84,7 +84,7 @@ import shutil
 # Import other functions
 from .Point2Coord import Point2Coord
 from .BBox2Coord import BBox2Coord
-from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, getCountryListFromCrs, getCRSAreaFromProjDB, getCountriesTrigrams
+from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, addTrigramsToProjDB, getCountryListFromCrs, getCRSAreaFromProjDB, getProjDBPath, getCountriesTrigrams
 
 #import config_bbox
 
@@ -399,7 +399,14 @@ class IdentifProj:
                     shutil.copyfile(self.originalWorldMapFile, self.worldMapFile)
                 except:
                     pass
-
+                
+                self.originalProjDB = getProjDBPath()
+                self.projDB = os.path.join(self.data_dir, 'proj.db')
+                try:
+                    if not os.path.exists(self.projDB):
+                        shutil.copyfile(self.originalProjDB, self.projDB)
+                except:
+                    pass
                 
                 ## Chargement de la map lors du lancement du plugin - map en WGS84
                 root = QgsProject.instance().layerTreeRoot()
@@ -822,14 +829,17 @@ class IdentifProj:
         log = os.path.join(self.tmp_dir, "crs_database.log")
         Llog = []
         
-        progress.setValue(2)
-        trigrams = getCountriesTrigrams(self.worldMapFile)
-        areaDict = getCRSAreaFromProjDB()
-        for index, (key, value) in enumerate(areaDict.items()):
-            for j in range(len(trigrams)):
-                for k in range(len(value)):
-                    if re.search(trigrams[j]["name"], value[k], re.IGNORECASE):
-                        areaDict[key] += [trigrams[j]["trigram"]]
+        # trigrams = getCountriesTrigrams(self.worldMapFile)
+        
+        addTrigramsToProjDB(self.worldMapFile, self.projDB)
+        
+        areaDict = getCRSAreaFromProjDB(self.projDB)
+
+        # for index, (key, value) in enumerate(areaDict.items()):
+        #     for j in range(len(trigrams)):
+        #         for k in range(len(value)):
+        #             if re.search(trigrams[j]["name"], value[k], re.IGNORECASE):
+        #                 areaDict[key] += [trigrams[j]["trigram"]]
                         
         # print(areaDict["EPSG:3034"])
         
