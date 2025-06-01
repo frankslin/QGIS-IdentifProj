@@ -293,8 +293,8 @@ def addTrigramsToProjDB(worldMap, projDB):
             req2 = "UPDATE extent SET description = \"%s\" WHERE auth_name=\"%s\" AND code=\"%s\"" % (newdescription, str(auth), str(code))
             # print(req2)
             cursor.execute(req2)
-            connection.commit()
-        
+    
+    connection.commit()   
     cursor.close()
     connection.close()
 
