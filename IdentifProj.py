@@ -420,7 +420,8 @@ class IdentifProj:
                     map_file_path = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
                     # map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
                     self.worldMapLayer = self.loadVectorMap(map_file_path + "|layername=countries", layerName)
-
+                    self.worldMapLayer.loadNamedStyle(os.path.join(self.data_dir, 'world_map.qml'), True)
+                    self.worldMapLayer.triggerRepaint()
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
 
