@@ -9,7 +9,7 @@ The plugin has 3 use cases :
 - Point2Coord : click on a location on the map and find all the possible projected coordinates
 - BBox2Coord : draw a bbox and find all the projected bboxes 
 
-With Point2Coord and BBox2Coord, it is possible to filter results by projection type and/or country or area name. 
+With Point2Coord and BBox2Coord, it is possible to filter results by projection type and/or country, area name or country trigram. 
 
 This plugin has been initially developed during a third year engineering project at ENSG (https://www.ensg.eu)
 
