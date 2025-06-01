@@ -417,16 +417,10 @@ class IdentifProj:
                         layerFound = True
                         self.worldMapLayer = node
                 if (layerFound == False):
-                    map_file_path = QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg')
-                    # map_file_path = os.path.join(QgsApplication.pkgDataPath(), "resources", "data", "world_map.gpkg|layername=countries")
-                    self.worldMapLayer = self.loadVectorMap(map_file_path + "|layername=countries", layerName)
-                    self.worldMapLayer_states_provinces = self.loadVectorMap(map_file_path + "|layername=states_provinces", "State provincies")
-                    self.worldMapLayer_disputed_borders = self.loadVectorMap(map_file_path + "|layername=disputed_borders", "Disputed Borders")
-                    self.worldMapLayer.loadNamedStyle(os.path.join(self.data_dir, 'world_map.qml'), True)
-                    self.worldMapLayer.triggerRepaint()
+                    self.loadWorldMap(QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg'))
+
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
-
                 json_file_path = os.path.join(self.config_dir, "crs_with_bounds.json")
                 if not os.path.exists(json_file_path):
                     ret = self.calc_BBox(json_file_path, self.config["skippedCrsTypes"])
@@ -1016,6 +1010,7 @@ class IdentifProj:
         
     def loadVectorMap(self, fileName, layerName=""):
         """
+        
         Charge la map/ fond de carte (format vectoriel) du plugin
         
         filename: Chemin vers le fichier
@@ -1026,6 +1021,28 @@ class IdentifProj:
         else:
             QgsProject.instance().addMapLayer(vlayer)
             return vlayer
+        
+    def loadWorldMap(self, map_file_path):
+        """
+        Loads default Qgis map
+
+        Parameters
+        ----------
+        map_file_path : str
+            Qgis world default map path
+
+        Returns
+        -------
+        None.
+
+        """
+        
+        self.worldMapLayer = self.loadVectorMap(map_file_path + "|layername=countries", "Countries")
+        self.worldMapLayer_states_provinces = self.loadVectorMap(map_file_path + "|layername=states_provinces", "State provincies")
+        self.worldMapLayer_disputed_borders = self.loadVectorMap(map_file_path + "|layername=disputed_borders", "Disputed Borders")
+        self.worldMapLayer.loadNamedStyle(os.path.join(self.data_dir, 'world_map.qml'), True)
+        self.worldMapLayer.triggerRepaint()
+        
         
     #--------------------------------------------------------------------------
     ### Méthodes qui gèrent les autres fonctionnalités du plugin 
