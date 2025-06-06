@@ -418,6 +418,20 @@ class IdentifProj:
                         self.worldMapLayer = node
                 if (layerFound == False):
                     self.loadWorldMap(QgsPathResolver().readPath('inbuilt:/data/world_map.gpkg'))
+                    
+                # crs = QgsProject.instance().crs()
+                # if crs.authid() == "EPSG:4326":
+                #     print("setCRS")
+                #     crs3857 = QgsCoordinateReferenceSystem("EPSG:3857")
+                #     QgsProject.instance().setCrs(crs3857)
+                    
+                #     print(f"Project crs set to manually '{crs3857.authid()}'.")
+                #     print(f"Project's crs is '{QgsProject.instance().crs().authid()}'")
+
+                #     # Mimic the situation events are processed at some time
+                #     QApplication.instance().processEvents()
+                #     print("Queued events processed at some time.")
+                        
 
                 
                 ## Création du fichier json de configuration lors du premier lancement du plugin
@@ -932,12 +946,12 @@ class IdentifProj:
                     }
                     crs_json.append(crs_info)
                     
-                    try:
-                        s = json.dumps({"areas": areaList})
+                    # try:
+                    #     s = json.dumps({"areas": areaList})
 
-                    except Exception as err:
-                        print(err)
-                        print(areaList)
+                    # except Exception as err:
+                    #     print(err)
+                    #     print(areaList)
                     # if i > 10:
                     #     break
                 
