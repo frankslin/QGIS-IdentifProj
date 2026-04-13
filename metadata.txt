@@ -6,7 +6,7 @@
 name=IdentifProj
 qgisMinimumVersion=3.0
 description=This QGIS plugin is an easy way to guess which map projection has been used for a location.
-version=0.5
+version=0.5.1
 author=Leonie Leroux & Jacques Beilin - ENSG-Geomatique
 email=leonie.leroux@ensg.eu, jacques.beilin@ensg.eu
 
@@ -16,7 +16,8 @@ tracker=https://gitlab.com/leo.lrx/IdentifProj/-/issues
 repository=https://gitlab.com/leo.lrx/IdentifProj
 # End of mandatory metadata
 
-changelog=0.5 Possibility to filter Point2Coord and BBox2Coord on projection type and/or country, area name or trigram
+changelog=0.5.1 maintenance release
+   0.5 Possibility to filter Point2Coord and BBox2Coord on projection type and/or country, area name or trigram
    0.4 Refactor BBox2Coord for performance, filter projection types in Point2Coord and BBox2Coord, legend based on projection type for Coord2Point
    0.3 Bug correction
    0.2 Bug correction
