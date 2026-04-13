@@ -23,6 +23,7 @@ ROOT_FILES = [
     "README.txt",
     "Point2Coord.py",
     "metadata.txt",
+    "remove_resource_from_ui_file.py",
     "resources.py",
     "resources.qrc",
     "icon.png",
