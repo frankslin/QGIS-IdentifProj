@@ -33,6 +33,9 @@
 from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtWidgets import QTreeWidgetItem, QProgressDialog
 
+WINDOW_MODALITY = getattr(Qt, "WindowModal", Qt.WindowModality.WindowModal)
+ASCENDING_SORT_ORDER = getattr(Qt, "AscendingOrder", Qt.SortOrder.AscendingOrder)
+
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
 from qgis.core import QgsCsException
@@ -227,7 +230,7 @@ class Point2Coord(QgsMapTool):
             nMiniCandidateCrs = 0
             if nCandidateCrs > nMiniCandidateCrs:
                 progress = QProgressDialog("Calcul en cours...", "Annuler", 0, nCandidateCrs, self.iface.mainWindow())
-                progress.setWindowModality(Qt.WindowModal)
+                progress.setWindowModality(WINDOW_MODALITY)
                 progress.setMinimumDuration(1000)
                 progress.setValue(0)
             i = 0 
@@ -316,7 +319,7 @@ class Point2Coord(QgsMapTool):
                     pass
                 
                 self.dockwidget.outputFrame.setSortingEnabled(True)
-                self.dockwidget.outputFrame.sortByColumn(0, Qt.AscendingOrder)
+                self.dockwidget.outputFrame.sortByColumn(0, ASCENDING_SORT_ORDER)
                 
                 
             """ set filter to list of all projection found """

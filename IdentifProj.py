@@ -94,6 +94,8 @@ def _resolve_field_types():
 
 
 FIELD_STRING_TYPE, FIELD_DOUBLE_TYPE = _resolve_field_types()
+WINDOW_MODALITY = getattr(Qt, "WindowModal", Qt.WindowModality.WindowModal)
+RIGHT_DOCK_WIDGET_AREA = getattr(Qt, "RightDockWidgetArea", Qt.DockWidgetArea.RightDockWidgetArea)
 
 
 class IdentifProj:
@@ -491,7 +493,7 @@ class IdentifProj:
 
             # show the dockwidget
             # TODO: fix to allow choice of dock location
-            self.iface.addDockWidget(Qt.RightDockWidgetArea, self.dockwidget)
+            self.iface.addDockWidget(RIGHT_DOCK_WIDGET_AREA, self.dockwidget)
             self.dockwidget.show()
             
     #--------------------------------------------------------------------------
@@ -593,7 +595,7 @@ class IdentifProj:
         if nCandidateCrs > nMiniCandidateCrs:
             ## Créer et configurer la barre de progression pour faire patienter l'utilisateur
             progress = QProgressDialog("Processing...", "Cancel", 0, nCandidateCrs, self.iface.mainWindow())
-            progress.setWindowModality(Qt.WindowModal)
+            progress.setWindowModality(WINDOW_MODALITY)
             progress.setMinimumDuration(1000)
             progress.setValue(0)
         i = 0
@@ -678,7 +680,7 @@ class IdentifProj:
         
         ## Créer et configurer la barre de progression
         progress = QProgressDialog("Affichage des points en cours...", "Annuler", 0, len(points), self.iface.mainWindow())
-        progress.setWindowModality(Qt.WindowModal)
+        progress.setWindowModality(WINDOW_MODALITY)
         progress.setMinimumDuration(0)
         progress.setValue(0)
         i = 0
@@ -831,7 +833,7 @@ class IdentifProj:
         
         ## Créer et configurer la barre de progression - pour faire patienter l'utilisateur
         progress = QProgressDialog("Building CRS database...\nThis task will be done only one time, at first start of the plugin", "Cancel", 0, len(liste_crs), self.iface.mainWindow())
-        progress.setWindowModality(Qt.WindowModal)
+        progress.setWindowModality(WINDOW_MODALITY)
         progress.setMinimumDuration(0)
         # progress.setCancelButton(None)
         progress.setValue(0)

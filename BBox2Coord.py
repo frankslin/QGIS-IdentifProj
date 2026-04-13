@@ -34,6 +34,10 @@ from qgis.PyQt.QtCore import Qt
 from qgis.PyQt.QtGui import QColor
 from qgis.PyQt.QtWidgets import QTreeWidgetItem, QProgressDialog
 
+WINDOW_MODALITY = getattr(Qt, "WindowModal", Qt.WindowModality.WindowModal)
+LEFT_MOUSE_BUTTON = getattr(Qt, "LeftButton", Qt.MouseButton.LeftButton)
+RIGHT_MOUSE_BUTTON = getattr(Qt, "RightButton", Qt.MouseButton.RightButton)
+
 from qgis.core import QgsCsException
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform
@@ -150,7 +154,7 @@ class BBox2Coord(QgsMapTool):
         """
         
         ## Gestion des clics gauche
-        if event.button() == Qt.LeftButton:
+        if event.button() == LEFT_MOUSE_BUTTON:
             if not self.is_drawing:
                 ## Premier clic : définir le point de départ
                 self.start_point = self.toMapCoordinates(event.pos())
@@ -163,7 +167,7 @@ class BBox2Coord(QgsMapTool):
                 self.finalize_bounding_box()
                 
         ## Gestion du clic droit       
-        elif event.button() == Qt.RightButton:
+        elif event.button() == RIGHT_MOUSE_BUTTON:
             ## Clic droit : réinitialiser la bounding box
             self.reset_bounding_box()
     
@@ -309,7 +313,7 @@ class BBox2Coord(QgsMapTool):
             
             ## Créer et configurer la barre de progression
             progress = QProgressDialog("Calcul en cours...", "Annuler", 0, nCandidateCrs, self.iface.mainWindow())
-            progress.setWindowModality(Qt.WindowModal)
+            progress.setWindowModality(WINDOW_MODALITY)
             progress.setMinimumDuration(0)
             progress.setValue(0)
             i = 0
