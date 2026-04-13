@@ -50,15 +50,26 @@ from qgis.core import QgsField
 
 import processing
 
+from qgis.PyQt.QtCore import QVariant
+
 try:
-    from PyQt5.QtCore import QVariant
-except:
-    pass
-    
-try:
-    from PyQt5.QtCore import QMetaType
-except:
-    pass
+    from qgis.PyQt.QtCore import QMetaType
+except ImportError:
+    QMetaType = None
+
+
+def _resolve_field_types():
+    if QMetaType is not None:
+        qmeta_type_enum = getattr(QMetaType, "Type", None)
+        if qmeta_type_enum is not None:
+            return qmeta_type_enum.QString, qmeta_type_enum.Double
+        if hasattr(QMetaType, "QString") and hasattr(QMetaType, "Double"):
+            return QMetaType.QString, QMetaType.Double
+
+    return QVariant.String, QVariant.Double
+
+
+FIELD_STRING_TYPE, FIELD_DOUBLE_TYPE = _resolve_field_types()
 
 def wrap(s, w):
     return [s[i:i + w] for i in range(0, len(s), w)]
@@ -547,29 +558,16 @@ def json2shpWGS84(fileIN, fileOUT):
     # Set an object for the data provider for the layer
     prv = lyr.dataProvider()
     
-    try:
-        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
-        fname = QgsField("name",  type=QMetaType.QString, len=254)
-        fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
-        fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
-        fAreas1 = QgsField("areas1", type=QMetaType.QString, len=254)
-        fAreas2 = QgsField("areas2", type=QMetaType.QString, len=254)
-        fAreas3 = QgsField("areas3", type=QMetaType.QString, len=254)
-        fAreas4 = QgsField("areas4", type=QMetaType.QString, len=254)
-        fAreas5 = QgsField("areas5", type=QMetaType.QString, len=254)
-        fAreas6 = QgsField("areas6", type=QMetaType.QString, len=254)
-
-    except:
-        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
-        fname = QgsField("name",  type=QVariant.String, len=254)
-        fProjectionAcronym = QgsField("acronym", type=QVariant.String, len=254)
-        fOperationDescription = QgsField("operation", type=QVariant.String, len=254)
-        fAreas1 = QgsField("areas1", type=QVariant.String, len=254)
-        fAreas2 = QgsField("areas2", type=QVariant.String, len=254)
-        fAreas3 = QgsField("areas3", type=QVariant.String, len=254)
-        fAreas4 = QgsField("areas4", type=QVariant.String, len=254)
-        fAreas5 = QgsField("areas5", type=QVariant.String, len=254)
-        fAreas6 = QgsField("areas6", type=QVariant.String, len=254)
+    fAuthid = QgsField("auth_id", type=FIELD_STRING_TYPE, len=254)
+    fname = QgsField("name", type=FIELD_STRING_TYPE, len=254)
+    fProjectionAcronym = QgsField("acronym", type=FIELD_STRING_TYPE, len=254)
+    fOperationDescription = QgsField("operation", type=FIELD_STRING_TYPE, len=254)
+    fAreas1 = QgsField("areas1", type=FIELD_STRING_TYPE, len=254)
+    fAreas2 = QgsField("areas2", type=FIELD_STRING_TYPE, len=254)
+    fAreas3 = QgsField("areas3", type=FIELD_STRING_TYPE, len=254)
+    fAreas4 = QgsField("areas4", type=FIELD_STRING_TYPE, len=254)
+    fAreas5 = QgsField("areas5", type=FIELD_STRING_TYPE, len=254)
+    fAreas6 = QgsField("areas6", type=FIELD_STRING_TYPE, len=254)
 
     
     prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas1, fAreas2, fAreas3, fAreas4, fAreas5, fAreas6])
@@ -635,29 +633,16 @@ def json2shpCRS(fileIN, fileOUT):
     # Set an object for the data provider for the layer
     prv = lyr.dataProvider()
     
-    try:
-        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
-        fname = QgsField("name",  type=QMetaType.QString, len=254)
-        fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
-        fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
-        fAreas1 = QgsField("areas1", type=QMetaType.QString, len=254)
-        fAreas2 = QgsField("areas2", type=QMetaType.QString, len=254)
-        fAreas3 = QgsField("areas3", type=QMetaType.QString, len=254)
-        fAreas4 = QgsField("areas4", type=QMetaType.QString, len=254)
-        fAreas5 = QgsField("areas5", type=QMetaType.QString, len=254)
-        fAreas6 = QgsField("areas6", type=QMetaType.QString, len=254)
-
-    except:
-        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
-        fname = QgsField("name",  type=QVariant.String, len=254)
-        fProjectionAcronym = QgsField("acronym", type=QVariant.String, len=254)
-        fOperationDescription = QgsField("operation", type=QVariant.String, len=254)
-        fAreas1 = QgsField("areas1", type=QVariant.String, len=254)
-        fAreas2 = QgsField("areas2", type=QVariant.String, len=254)
-        fAreas3 = QgsField("areas3", type=QVariant.String, len=254)
-        fAreas4 = QgsField("areas4", type=QVariant.String, len=254)
-        fAreas5 = QgsField("areas5", type=QVariant.String, len=254)
-        fAreas6 = QgsField("areas6", type=QVariant.String, len=254)
+    fAuthid = QgsField("auth_id", type=FIELD_STRING_TYPE, len=254)
+    fname = QgsField("name", type=FIELD_STRING_TYPE, len=254)
+    fProjectionAcronym = QgsField("acronym", type=FIELD_STRING_TYPE, len=254)
+    fOperationDescription = QgsField("operation", type=FIELD_STRING_TYPE, len=254)
+    fAreas1 = QgsField("areas1", type=FIELD_STRING_TYPE, len=254)
+    fAreas2 = QgsField("areas2", type=FIELD_STRING_TYPE, len=254)
+    fAreas3 = QgsField("areas3", type=FIELD_STRING_TYPE, len=254)
+    fAreas4 = QgsField("areas4", type=FIELD_STRING_TYPE, len=254)
+    fAreas5 = QgsField("areas5", type=FIELD_STRING_TYPE, len=254)
+    fAreas6 = QgsField("areas6", type=FIELD_STRING_TYPE, len=254)
     
     prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas1, fAreas2, fAreas3, fAreas4, fAreas5, fAreas6])
     lyr.updateFields()     
@@ -720,19 +705,11 @@ def json2shpWGS84_2(fileIN, fileOUT):
     # Set an object for the data provider for the layer
     prv = lyr.dataProvider()
     
-    try:
-        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
-        fname = QgsField("name",  type=QMetaType.QString, len=254)
-        fProjectionAcronym = QgsField("acronym", type=QMetaType.QString, len=254)
-        fOperationDescription = QgsField("operation", type=QMetaType.QString, len=254)
-        fAreas = QgsField("areas", type=QMetaType.QString, len=10000)
-
-    except:
-        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
-        fname = QgsField("name",  type=QVariant.String, len=254)
-        fProjectionAcronym = QgsField("acronym", type=QVariant.String, len=254)
-        fOperationDescription = QgsField("operation", type=QVariant.String, len=254)
-        fAreas = QgsField("areas", type=QVariant.String, len=10000)
+    fAuthid = QgsField("auth_id", type=FIELD_STRING_TYPE, len=254)
+    fname = QgsField("name", type=FIELD_STRING_TYPE, len=254)
+    fProjectionAcronym = QgsField("acronym", type=FIELD_STRING_TYPE, len=254)
+    fOperationDescription = QgsField("operation", type=FIELD_STRING_TYPE, len=254)
+    fAreas = QgsField("areas", type=FIELD_STRING_TYPE, len=10000)
 
     
     prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas])
@@ -794,19 +771,11 @@ def json2shpCRS_2(fileIN, fileOUT):
     # Set an object for the data provider for the layer
     prv = lyr.dataProvider()
     
-    try:
-        fAuthid = QgsField("auth_id",  type=QMetaType.QString, len=254)
-        fname = QgsField("name",  type=QMetaType.QString, len=254)
-        fProjectionAcronym = QgsField("acronym",  type=QMetaType.QString, len=254)
-        fOperationDescription = QgsField("operation",  type=QMetaType.QString, len=254)
-        fAreas = QgsField("areas", type=QMetaType.QString, len=10000)
-
-    except:
-        fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
-        fname = QgsField("name",  type=QVariant.String, len=254)
-        fProjectionAcronym = QgsField("acronym",  type=QVariant.String, len=254)
-        fOperationDescription = QgsField("operation",  type=QVariant.String, len=254)
-        fAreas = QgsField("areas", type=QVariant.String, len=10000)
+    fAuthid = QgsField("auth_id", type=FIELD_STRING_TYPE, len=254)
+    fname = QgsField("name", type=FIELD_STRING_TYPE, len=254)
+    fProjectionAcronym = QgsField("acronym", type=FIELD_STRING_TYPE, len=254)
+    fOperationDescription = QgsField("operation", type=FIELD_STRING_TYPE, len=254)
+    fAreas = QgsField("areas", type=FIELD_STRING_TYPE, len=10000)
     
     prv.addAttributes([fAuthid, fname, fProjectionAcronym, fOperationDescription, fAreas]) 
     lyr.updateFields()     

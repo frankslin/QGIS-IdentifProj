@@ -31,8 +31,7 @@
 """
 
 from qgis.PyQt.QtCore import Qt
-
-from PyQt5.QtWidgets import QTreeWidgetItem, QProgressDialog
+from qgis.PyQt.QtWidgets import QTreeWidgetItem, QProgressDialog
 
 from qgis.core import QgsCoordinateReferenceSystem
 from qgis.core import QgsCoordinateTransform

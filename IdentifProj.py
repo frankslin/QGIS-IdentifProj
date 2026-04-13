@@ -31,21 +31,14 @@
 """
 from qgis._core import Qgis
 
-from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt
+from qgis.PyQt.QtCore import QSettings, QTranslator, QCoreApplication, Qt, QVariant
 from qgis.PyQt.QtGui import QIcon
-from qgis.PyQt.QtWidgets import QAction, QTreeWidgetItemIterator
+from qgis.PyQt.QtWidgets import QAction, QTreeWidgetItemIterator, QProgressDialog, QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
 
 try:
-    from PyQt5.QtCore import QVariant
-except:
-    pass
-    
-try:
-    from PyQt5.QtCore import QMetaType
-except:
-    pass
-
-from PyQt5.QtWidgets import QProgressDialog, QApplication, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QMainWindow
+    from qgis.PyQt.QtCore import QMetaType
+except ImportError:
+    QMetaType = None
 
 # from qgis.core import QgsApplication
 from qgis.core import QgsPointXY
@@ -87,6 +80,20 @@ from .BBox2Coord import BBox2Coord
 from .refactor_data_crs import json2shpWGS84, json2shpCRS, getProjTypes, addTrigramsToProjDB, getCountryListFromCrs, getCRSAreaFromProjDB, getProjDBPath, getCountriesTrigrams
 
 #import config_bbox
+
+
+def _resolve_field_types():
+    if QMetaType is not None:
+        qmeta_type_enum = getattr(QMetaType, "Type", None)
+        if qmeta_type_enum is not None:
+            return qmeta_type_enum.QString, qmeta_type_enum.Double
+        if hasattr(QMetaType, "QString") and hasattr(QMetaType, "Double"):
+            return QMetaType.QString, QMetaType.Double
+
+    return QVariant.String, QVariant.Double
+
+
+FIELD_STRING_TYPE, FIELD_DOUBLE_TYPE = _resolve_field_types()
 
 
 class IdentifProj:
@@ -655,18 +662,11 @@ class IdentifProj:
         Loperation = []
         
         
-        try:
-            fAuthid = QgsField("epsg",  type=QMetaType.QString, len=254)
-            fdescription = QgsField("description",  type=QMetaType.QString, len=254)
-            fX = QgsField("X", type=QMetaType.Double)
-            fY = QgsField("Y", type=QMetaType.Double)
-            fOperation = QgsField("operation", type=QMetaType.QString, len=254)
-        except:
-            fAuthid = QgsField("auth_id",  type=QVariant.String, len=254)
-            fdescription = QgsField("description",  type=QVariant.String, len=254)
-            fX = QgsField("X", type=QVariant.Double)
-            fY = QgsField("Y", type=QVariant.Double)  
-            fOperation = QgsField("operation", type=QVariant.String, len=254)
+        fAuthid = QgsField("epsg", type=FIELD_STRING_TYPE, len=254)
+        fdescription = QgsField("description", type=FIELD_STRING_TYPE, len=254)
+        fX = QgsField("X", type=FIELD_DOUBLE_TYPE)
+        fY = QgsField("Y", type=FIELD_DOUBLE_TYPE)
+        fOperation = QgsField("operation", type=FIELD_STRING_TYPE, len=254)
 
         ## Ajouter des champs (attributs) à la couche - ces champs décrivent le point affiché (notamment sa projection)
         point_layer.dataProvider().addAttributes([fAuthid, fdescription, fX, fY, fOperation])

@@ -31,6 +31,8 @@
 """
 
 from qgis.PyQt.QtCore import Qt
+from qgis.PyQt.QtGui import QColor
+from qgis.PyQt.QtWidgets import QTreeWidgetItem, QProgressDialog
 
 from qgis.core import QgsCsException
 from qgis.core import QgsCoordinateReferenceSystem
@@ -45,14 +47,10 @@ from qgis.core import QgsReferencedPointXY
 from qgis.core import QgsVectorFileWriter
 from qgis.core import QgsVectorLayer
 
-from PyQt5.QtWidgets import QTreeWidgetItem
-
 from qgis.gui import QgsMapTool
 from qgis.gui import QgsRubberBand
-from PyQt5.QtGui import QColor
 
 from qgis._core import Qgis
-from PyQt5.QtWidgets import QProgressDialog
 
 import processing
 
